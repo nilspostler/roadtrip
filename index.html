@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Faro → Gdańsk</title>
+<meta name="claude:search" content="A shared campervan road-trip app styled like sun-faded analogue film: a today screen with countdown, the night's campsite, the next drive and its song, a daily photo challenge, an editable route map, a stamp passport, open-when letters, a journal with polaroid photos, a story-card maker and shared expense splitting. Warm peach, terracotta and sea-teal tones with film grain and handwriting. Similar to a van-life travel journal or itinerary app.">
+<meta name="theme-color" content="#f3ebdd">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Roadtrip">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400..800&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..800,100;1,9..144,400..800,100&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+/* VOICE: a couple's road-trip journal – warm, playful, never cute-for-its-own-sake; exact on dates, km and money
+   IDEA: a sun-faded film photo album: postcards, polaroids, passport stamps and letters kept in the van
+   PICTURE: a hand-drawn high-roof van with boards on the roof under a striped film sun (today), the route chart (route)
+   COLOUR+TYPE: Portra film tones – paper, peach, terracotta, sea teal, sun yellow; Fraunces italic, Caveat handwriting, DM Sans
+   LAYOUT: compact top bar, app tab bar at the bottom on phones (top on laptops), cards like prints laid on paper */
+:root{color-scheme:light dark;--paper:light-dark(#f3ebdd,#1c1713);--card:light-dark(#fbf6ec,#272019);--ink:light-dark(#3a2c24,#f2e7d8);--mute:light-dark(#7b6a5c,#b5a490);--line:light-dark(#e3d5bf,#3d3229);--terra:#c65d3b;--peach:#eda27c;--sun:#e7ad48;--sea:light-dark(#4f8f92,#79b4b3);--deep:light-dark(#2e5a5e,#a7d2cc);--sage:#86a078;--rose:#c27a8c;--water:light-dark(#b7d3cd,#1e3a3c);--land:light-dark(#f2e3c9,#3a3027);--land2:light-dark(#ead3ad,#4a3c2f);--shadow:0 1px 0 rgba(58,44,36,.05),0 10px 30px rgba(58,44,36,.10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:200;opacity:.09;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .15 0 0 0 0 .1 0 0 0 1.2 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance;font-weight:600}
+.disp{font-family:Fraunces,Georgia,serif;font-style:italic;font-variation-settings:"SOFT" 100;letter-spacing:-.01em}
+.hand{font-family:Caveat,cursive;font-weight:700;letter-spacing:.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.mute{color:var(--mute)}.nowrap{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="2.2"/></filter></svg>
+
+<style>
+.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:calc(env(safe-area-inset-top) + 10px) max(4vw,16px) 10px;border-bottom:1px solid var(--line)}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1240px;margin:0 auto}
+.brand{display:flex;flex-direction:column;line-height:1}
+.brand b{font-size:clamp(24px,4.4vw,32px);font-weight:600}
+.brand span{font-size:19px;color:var(--terra);margin-top:2px}
+.tright{display:flex;align-items:center;gap:8px}
+.sync{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.sync i{width:9px;height:9px;border-radius:50%;background:var(--sun);flex:none}
+.sync.ok i{background:var(--sage)}.sync.off i{background:var(--terra)}
+.lang{display:flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.lang button{background:none;border:0;padding:6px 10px;min-height:36px;font-weight:700;font-size:13px}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+@media(max-width:520px){.sync span{display:none}}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(6,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px);box-shadow:0 -8px 24px rgba(58,44,36,.08)}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--mute);font-size:11px;font-weight:700;padding:4px 0;min-height:48px;justify-content:center;border-radius:12px}
+.tabs a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[aria-current=page]{color:var(--terra)}
+.tabs a[aria-current=page] svg{stroke-width:2.2}
+@media(min-width:900px){.tabs{position:sticky;top:var(--toph,66px);bottom:auto;display:flex;justify-content:center;gap:4px;padding:8px;box-shadow:none;border-top:0;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--paper) 92%,transparent);z-index:39}.tabs a{flex-direction:row;font-size:15px;gap:8px;padding:8px 16px;min-height:44px}.tabs a[aria-current=page]{background:var(--card);box-shadow:var(--shadow)}}
+.banner{max-width:1240px;margin:12px auto 0;padding:10px 14px;border-radius:14px;background:var(--card);border:1px dashed var(--terra);font-size:15px}
+.banner[hidden]{display:none}
+</style>
+<header class="top" id="top">
+  <div class="trow">
+    <div class="brand"><b class="disp">Faro → Gdańsk</b><span class="hand" id="sub">Februar 2027</span></div>
+    <div class="tright"><div class="sync" id="sync"><i></i><span>…</span></div>
+      <div class="lang" role="group" aria-label="Sprache / Język / Language"><button data-lang="de">DE</button><button data-lang="pl">PL</button><button data-lang="en">EN</button></div></div>
+  </div>
+</header>
+<nav class="tabs" id="tabs">
+  <a href="#today" data-v="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span>Heute</span></a>
+  <a href="#route" data-v="route"><svg viewBox="0 0 24 24"><path d="M3 6.5l6-3 6 3 6-3v14l-6 3-6-3-6 3z"/><path d="M9 3.5v14M15 6.5v14"/></svg><span>Route</span></a>
+  <a href="#pass" data-v="pass"><svg viewBox="0 0 24 24"><path d="M5 20h14"/><path d="M5 16h14v-2.5a2 2 0 0 0-2-2h-3V9.2a3.2 3.2 0 1 0-4 0v2.3H7a2 2 0 0 0-2 2z"/></svg><span>Pass</span></a>
+  <a href="#diary" data-v="diary"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M12 14.5s-3-1.8-3-3.6a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.8-3 3.6-3 3.6z"/></svg><span>Tagebuch</span></a>
+  <a href="#money" data-v="money"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15 9.2a3.6 3.6 0 1 0 0 5.6M7.8 11h5.4M7.8 13.2h5.4"/></svg><span>Kasse</span></a>
+  <a href="#more" data-v="more"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Mehr</span></a>
+</nav>
+<div style="padding:0 max(4vw,16px)"><div class="banner" id="banner" hidden></div></div>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px) calc(110px + env(safe-area-inset-bottom))}
+@media(min-width:900px){main{padding-bottom:60px}}
+.view[hidden]{display:none}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:var(--shadow);position:relative}
+.sec{font-size:clamp(30px,4.4vw,44px);margin:8px 0 6px}
+.lead{margin:0 0 16px;color:var(--mute);max-width:640px}
+.lbl{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 6px}
+.btn{border:0;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:700;background:var(--ink);color:var(--paper)}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.hot{background:var(--terra);color:#fff}
+.btn.sm{min-height:38px;padding:6px 14px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--paper);border:1px solid var(--line);white-space:nowrap}
+.k-city{--k:var(--terra)}.k-surf{--k:var(--sea)}.k-wind{--k:var(--sun)}.k-nature{--k:var(--sage)}.k-transit{--k:#9b8f84}.k-family{--k:var(--rose)}.k-start,.k-goal,.k-end{--k:var(--deep)}
+.chip.kind::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--k)}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}
+label.f input,label.f select,label.f textarea,.inp{font-size:16px;font-weight:400;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);min-height:44px;width:100%}
+textarea{resize:vertical;min-height:90px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.links a{font-size:14px;font-weight:700;color:var(--deep);text-decoration:none;border:1.5px solid var(--line);padding:6px 12px;border-radius:999px;min-height:38px;display:inline-flex;align-items:center;gap:6px;background:var(--card)}
+.song{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--paper);text-decoration:none;color:var(--ink)}
+.song .disc{width:40px;height:40px;border-radius:50%;flex:none;background:radial-gradient(circle,var(--paper) 0 3px,var(--terra) 4px 9px,#2a211b 10px);animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.song b{display:block;font-size:15px}.song small{color:var(--mute);font-size:13px}
+.tag{font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--terra);color:#fff;white-space:nowrap}
+.tag.g{background:var(--sun);color:#3a2a00}.tag.t{background:var(--deep);color:var(--paper)}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;font-weight:700;z-index:300;max-width:92vw;text-align:center}
+.toast[hidden]{display:none}
+.photo{filter:sepia(.14) saturate(.92) contrast(.96) brightness(1.02)}
+</style>
+<main>
+
+<!-- TODAY -->
+<style>
+.hero{position:relative;border-radius:26px;overflow:hidden;background:linear-gradient(180deg,light-dark(#f7d7b8,#3b2a24) 0%,light-dark(#f4c6a2,#4a3128) 45%,light-dark(#f0e2c8,#2b2420) 100%);padding:22px 22px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:10px;align-items:end;min-height:300px;box-shadow:var(--shadow)}
+.hero .copy{padding-bottom:26px;align-self:center;z-index:1}
+.hero .k{font-size:clamp(26px,4vw,34px);color:var(--terra);line-height:1}
+.hero h2{font-size:clamp(40px,6.6vw,68px);margin:4px 0 8px}
+.hero p{margin:0;font-size:16px;max-width:420px}
+.hero svg.van{width:100%;height:auto;display:block}
+.whobox{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:18px}
+.postcard{background:var(--card);border-radius:6px;padding:18px;box-shadow:var(--shadow);border:1px solid var(--line);position:relative}
+.postcard.nb::after{display:none}.postcard::after{content:"";position:absolute;right:14px;top:14px;width:46px;height:56px;border:2px dashed var(--line);border-radius:4px}
+.postcard h3{font-size:clamp(30px,4vw,38px);padding-right:58px}
+.big{font-size:clamp(34px,6vw,48px);font-weight:800;line-height:1;letter-spacing:-.02em}
+.chal{font-family:Caveat,cursive;font-size:28px;line-height:1.15;font-weight:700;margin:6px 0 12px}
+.tape{position:absolute;top:-10px;left:50%;width:90px;height:22px;transform:translateX(-50%) rotate(-3deg);background:color-mix(in srgb,var(--sun) 45%,transparent);opacity:.8}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr);padding:18px 18px 0}.hero .copy{padding-bottom:4px}}
+</style>
+<section class="view" id="v-today"></section>
+
+<!-- ROUTE -->
+<style>
+.rwrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:18px;align-items:start}
+.mapbox{position:sticky;top:130px;height:min(74vh,740px);min-height:420px;border-radius:22px;overflow:hidden;background:var(--water);box-shadow:var(--shadow)}
+#map{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#map.adding{cursor:crosshair}
+.mctl{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+.mctl button{width:44px;height:44px;border-radius:14px;border:0;background:var(--card);box-shadow:var(--shadow);font-size:22px;font-weight:700;line-height:1}
+.madd{position:absolute;left:12px;bottom:12px}
+.mhint{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--terra);color:#fff;font-weight:700;padding:8px 14px;border-radius:999px;font-size:14px;text-align:center;max-width:76%}
+.mhint[hidden]{display:none}
+.legend{position:absolute;left:12px;top:12px;font-size:12px;background:var(--card);border-radius:12px;padding:6px 10px;display:flex;flex-wrap:wrap;gap:3px 10px;max-width:62%;box-shadow:var(--shadow)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend span::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--k)}
+.land{fill:var(--land);stroke:light-dark(#d9c29c,#55473a);stroke-width:.7;vector-effect:non-scaling-stroke}
+.land.on{fill:var(--land2)}
+.grat{stroke:light-dark(rgba(46,90,94,.13),rgba(242,231,216,.07));stroke-width:1;vector-effect:non-scaling-stroke;fill:none}
+.rline{fill:none;stroke:var(--terra);stroke-width:3;stroke-dasharray:7 6;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.rline.home{stroke:var(--mute)}
+.rhalo{fill:none;stroke:light-dark(#fbf6ec,#1c1713);stroke-width:7;vector-effect:non-scaling-stroke;opacity:.85;stroke-linejoin:round}
+.mk circle.o{fill:var(--card);stroke:var(--k);stroke-width:3;vector-effect:non-scaling-stroke}
+.mk.sel circle.o{fill:var(--k)}.mk.sel text.n{fill:#fff}
+.mk text.n{font-weight:800;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none;font-family:"DM Sans",sans-serif}
+.mk text.l{font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-linejoin:round;pointer-events:none;font-family:"DM Sans",sans-serif}
+.mk.today circle.o{stroke:var(--terra);stroke-width:5}
+.sitem{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;padding:12px;border-radius:16px;cursor:pointer;border:1.5px solid transparent;background:none;text-align:left;width:100%}
+.sitem:hover{background:var(--card)}
+.sitem.sel{background:var(--card);border-color:var(--k);box-shadow:var(--shadow)}
+.sitem .num{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--card);border:3px solid var(--k)}
+.sitem.past{opacity:.6}
+.sitem .h3{display:block;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:23px;font-weight:600;line-height:1.1}
+.sitem .dt{font-size:14px;font-weight:700;color:var(--terra)}
+.sitem .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:14px;color:var(--mute)}
+.leg{margin-left:32px;padding:5px 0 5px 22px;border-left:3px dashed var(--terra);font-size:13px;color:var(--mute);display:flex;gap:6px 8px;flex-wrap:wrap;align-items:center}
+.leg a{color:var(--deep);text-decoration:none;font-weight:700}
+.goalbox{margin:0 0 14px;padding:14px 16px;border-radius:18px;background:var(--deep);color:var(--paper);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.goalbox strong{font-size:20px}
+.goalbox.bad{background:var(--terra);color:#fff}
+@media(max-width:980px){.rwrap{grid-template-columns:minmax(0,1fr)}.mapbox{position:relative;top:0;height:56vh;min-height:340px}}
+</style>
+<section class="view" id="v-route" hidden>
+  <div class="rwrap">
+    <div class="mapbox">
+      <svg id="map" role="img" aria-label="Karte der Route"></svg>
+      <div class="legend" id="legend"></div>
+      <div class="mhint" id="mhint" hidden></div>
+      <div class="mctl"><button id="zin" aria-label="Zoom +">+</button><button id="zout" aria-label="Zoom −">−</button><button id="zfit" aria-label="fit" style="font-size:17px">⤢</button></div>
+      <div class="madd"><button class="btn hot" id="addBtn">+ Stopp</button></div>
+    </div>
+    <div><div id="goal"></div><div id="slist"></div></div>
+  </div>
+</section>
+
+<!-- PASS -->
+<style>
+.pass{background:light-dark(#efe4cf,#2a221b);border-radius:10px 22px 22px 10px;padding:22px;box-shadow:var(--shadow);border-left:10px solid var(--deep);position:relative}
+.pass::before{content:"";position:absolute;inset:12px;border:1.5px solid var(--line);border-radius:6px 14px 14px 6px;pointer-events:none}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:14px 10px;position:relative}
+.scell{background:none;border:0;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:14px}
+.scell:hover{background:color-mix(in srgb,var(--card) 60%,transparent)}
+.scell small{font-size:13px;color:var(--mute);font-weight:700;text-align:center}
+.stamp{width:100%;max-width:130px;height:auto;aspect-ratio:1;display:block;transition:transform .2s}
+.stamp *{vector-effect:non-scaling-stroke}
+.stamp .r1{fill:none;stroke:var(--ink-c);stroke-width:3}
+.stamp .r2{fill:none;stroke:var(--ink-c);stroke-width:1.4}
+.stamp text{fill:var(--ink-c);font-family:"DM Sans",sans-serif;font-weight:800;letter-spacing:.06em}
+.stamp .ic path{fill:none;stroke:var(--ink-c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stamp.on g.ink{filter:url(#rough);opacity:.9}
+.stamp:not(.on){--ink-c:var(--mute)}
+.stamp:not(.on) g.ink{opacity:.28}
+.stamp:not(.on) .r1{stroke-dasharray:4 5}
+@keyframes thump{0%{transform:scale(1.6) rotate(var(--rot));opacity:0}60%{transform:scale(.94) rotate(var(--rot));opacity:1}100%{transform:scale(1) rotate(var(--rot))}}
+.stamp.fresh{animation:thump .45s ease-out}
+</style>
+<section class="view" id="v-pass" hidden></section>
+
+<!-- DIARY -->
+<style>
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
+.letters{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.env{position:relative;aspect-ratio:1.55;border-radius:8px;background:light-dark(#f4e4cb,#3a2f25);box-shadow:var(--shadow);overflow:hidden;border:0;text-align:left;padding:0;color:var(--ink)}
+.env::before{content:"";position:absolute;left:0;right:0;top:0;height:58%;background:light-dark(#ecd6b4,#46392d);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .5s}
+.env.opening::before{transform:rotateX(180deg)}
+.env .seal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d97a57,var(--terra) 60%,#8f3b22);color:#fbe5d6;display:grid;place-items:center;font-family:Fraunces,serif;font-style:italic;font-size:24px;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:1}
+.env .cap{position:absolute;left:12px;right:12px;bottom:10px;z-index:1}
+.env .cap b{display:block;font-family:Caveat,cursive;font-size:24px;line-height:1.05}
+.env .cap small{font-size:12px;color:var(--mute);font-weight:700}
+.env.open .seal{background:var(--sage)}
+.paper{background:light-dark(#fffaf0,#2e261f);border-radius:4px;padding:26px 22px;box-shadow:var(--shadow);background-image:repeating-linear-gradient(transparent 0 31px,light-dark(rgba(79,143,146,.18),rgba(121,180,179,.15)) 31px 32px);font-family:Caveat,cursive;font-size:25px;line-height:32px;white-space:pre-wrap}
+.bucket{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.bk{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);min-height:50px;font-weight:600;text-align:left}
+.bk .box{width:22px;height:22px;border-radius:7px;border:2px solid var(--deep);flex:none;display:grid;place-items:center;color:#fff;font-size:14px}
+.bk.done{border-color:var(--sage)}.bk.done .box{background:var(--sage);border-color:var(--sage)}
+.bk.done span{text-decoration:line-through;opacity:.7}
+.feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px;margin-top:16px}
+.pol{background:#fffdf7;color:#2c241e;padding:12px 12px 16px;border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.05),0 12px 26px rgba(58,44,36,.16);transform:rotate(var(--r,0deg));position:relative}
+.pol img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#efe6d6}
+.pol .cap{font-family:Caveat,cursive;font-size:23px;line-height:1.15;margin-top:10px;white-space:pre-wrap}
+.pol .when{font-size:12px;color:#8a7a6c;margin-top:8px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.pol .when button{border:0;background:none;color:#a99;font-size:16px;width:32px;height:32px}
+.storyprev{margin-top:12px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.storyprev img{width:min(240px,100%);border-radius:10px;box-shadow:var(--shadow)}
+details.more summary{cursor:pointer;font-weight:700;list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}
+details.more summary::before{content:"+";width:26px;height:26px;border-radius:50%;background:var(--terra);color:#fff;display:grid;place-items:center;font-size:18px}
+details.more[open] summary::before{content:"−"}
+@media(max-width:920px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view" id="v-diary" hidden></section>
+
+<!-- MONEY -->
+<style>
+.bgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.brow{display:grid;grid-template-columns:110px minmax(0,1fr) 84px;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bar{height:14px;border-radius:7px;background:var(--paper);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c,var(--sea));border-radius:7px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:700}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.xp{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.xp .x{border:0;background:none;width:36px;height:36px;border-radius:50%;font-size:18px;color:var(--mute)}
+.split{display:flex;gap:10px;flex-wrap:wrap}
+.split>div{flex:1;min-width:120px;padding:12px;border-radius:14px;background:var(--paper)}
+.scroll{overflow-x:auto}
+@media(max-width:860px){.bgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.brow{grid-template-columns:84px minmax(0,1fr) 72px}}
+</style>
+<section class="view" id="v-money" hidden></section>
+
+<!-- MORE -->
+<style>
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.tips h3{font-size:22px;margin-bottom:6px}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.mgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view" id="v-more" hidden></section>
+</main>
+
+<!-- SHEET -->
+<style>
+.scrim{position:fixed;inset:0;background:rgba(40,28,20,.42);z-index:60}
+.scrim[hidden],.sheet[hidden]{display:none}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--paper);z-index:70;overflow-y:auto;box-shadow:-10px 0 40px rgba(0,0,0,.22);animation:slin .22s ease-out;padding-bottom:env(safe-area-inset-bottom)}
+@keyframes slin{from{transform:translateX(30px);opacity:.5}}
+.shead{background:linear-gradient(160deg,light-dark(#f5cfae,#4a3128),light-dark(#f2e3c8,#2b2420));padding:calc(env(safe-area-inset-top) + 20px) 20px 18px;position:sticky;top:0;z-index:2}
+.shead .x{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 12px);width:44px;height:44px;border-radius:50%;border:0;background:var(--card);font-size:22px;box-shadow:var(--shadow)}
+.shead h2{font-size:clamp(34px,7vw,46px);padding-right:50px;margin-top:6px}
+.shead .dt{margin-top:4px;font-size:24px;color:var(--terra)}
+.sbody{padding:16px 20px 40px;display:flex;flex-direction:column;gap:14px}
+.todo{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.todo input{width:22px;height:22px;margin-top:1px;accent-color:var(--sage);flex:none}
+.todo span{flex:1}.todo.done span{text-decoration:line-through;opacity:.6}
+.todo button{border:0;background:none;color:var(--mute);width:32px;height:32px;border-radius:50%;flex:none}
+.addrow{display:flex;gap:8px;margin-top:8px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.b-ok{background:light-dark(#e1ecd8,#2f3a28);border-color:transparent}
+.b-no{background:light-dark(#f7dccf,#4a2a20);border-color:transparent}
+.warn{background:light-dark(#fbefd2,#3d3112);border:1px dashed var(--sun);border-radius:12px;padding:10px 12px;font-size:14px}
+.temps{display:flex;gap:16px;align-items:baseline;margin:8px 0;flex-wrap:wrap}
+.temps b{font-size:30px;font-weight:800}
+.fc{width:100%;font-size:13px;margin-top:8px}
+.login{position:fixed;inset:0;z-index:150;background:var(--paper);display:grid;place-items:center;padding:24px;overflow-y:auto}
+.login[hidden]{display:none}
+.login form{width:min(420px,100%);display:flex;flex-direction:column;gap:12px}
+</style>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="sheet" id="sheet" hidden aria-modal="true" role="dialog"></aside>
+<div class="login" id="login" hidden></div>
+<div class="toast" id="toast" hidden></div>
+
+<script type="application/json" id="seed">{"settings":{"start":"2027-02-01","target":"2027-02-20","cons":8,"prices":{"PT":1.99,"ES":1.73,"FR":2.02,"DE":2.2,"PL":1.57,"XX":2},"names":["Nils","Kochanie"],"budget":1500},"stops":[{"id":"s01","order":10,"name":"Faro","country":"PT","lat":37.0194,"lng":-7.9322,"nights":0,"kind":"start","climate":{"hi":17,"lo":9,"sea":16},"note":{"de":"Start! Erst in Spanien tanken – Diesel ist dort rund 25 ct billiger. Für die A22 (elektronische Maut) Kennzeichen-Zahlung klären oder die N125 nehmen.","pl":"Start! Tankujcie dopiero w Hiszpanii – diesel jest tam ok. 25 centów tańszy. Na A22 (elektroniczne opłaty) załatwcie płatność za tablicę albo jedźcie N125.","en":"Start! Fill up in Spain – diesel is about 25 cents cheaper there. Sort out payment for the A22 electronic toll or take the N125."},"todo":[{"t":{"de":"Van-Check: Reifen, Öl, Kühlwasser, Frostschutz","pl":"Przegląd vana: opony, olej, płyn chłodniczy, płyn do spryskiwaczy zimowy","en":"Van check: tyres, oil, coolant, winter screenwash"},"done":false},{"t":{"de":"Crit'Air-Plakette für Frankreich bestellt?","pl":"Naklejka Crit'Air na Francję zamówiona?","en":"Crit'Air sticker for France ordered?"},"done":false}]},{"id":"s19","order":15,"name":"Sagres","country":"PT","lat":37.009,"lng":-8.94,"nights":2,"kind":"surf","legKm":110,"legH":1.3,"toll":3,"climate":{"hi":16,"lo":10,"sea":16},"note":{"de":"Portugals Surf-Ecke: In Sagres gibt es Strände nach Süden und nach Westen – irgendwo passt fast immer eine Welle. Für Anfänger: Praia do Tonel oder Mareta, an der Westküste Praia do Amado mit Surfschulen.","pl":"Surfingowy zakątek Portugalii: w Sagres są plaże na południe i na zachód – prawie zawsze gdzieś pasuje fala. Dla początkujących: Praia do Tonel albo Mareta, na zachodnim wybrzeżu Praia do Amado ze szkołami surfingu.","en":"Portugal's surf corner: Sagres has beaches facing south and west – almost always one of them works. For beginners: Praia do Tonel or Mareta, and on the west coast Praia do Amado with surf schools."},"camp":{"name":"Orbitur Sagres","lat":37.0228,"lng":-8.9457,"price":30,"shower":true,"wc":true,"open":{"de":"Ganzjährig","pl":"Cały rok","en":"All year"},"note":{"de":"Unter Pinien, 1 km zum Strand, ca. 25–33 € für zwei.","pl":"Pod sosnami, 1 km do plaży, ok. 25–33 € za dwie osoby.","en":"Under pine trees, 1 km to the beach, about €25–33 for two."}},"todo":[{"t":{"de":"Surfen am Praia do Amado (Surfschulen & Verleih)","pl":"Surfing na Praia do Amado (szkoły i wypożyczalnie)","en":"Surf at Praia do Amado (schools & rentals)"},"done":false},{"t":{"de":"Sonnenuntergang am Cabo de São Vicente","pl":"Zachód słońca na Cabo de São Vicente","en":"Sunset at Cabo de São Vicente"},"done":false},{"t":"Fortaleza de Sagres","done":false},{"t":{"de":"Percebes probieren (Entenmuscheln)","pl":"Spróbować percebes (pąkle)","en":"Try percebes (goose barnacles)"},"done":false}],"insta":{"de":"Die Klippen am Cabo de São Vicente im letzten Licht – hier war früher das Ende der Welt.","pl":"Klify Cabo de São Vicente w ostatnim świetle – kiedyś tu był koniec świata.","en":"The cliffs of Cabo de São Vicente in the last light – once the end of the world."},"song":{"t":"Jack Johnson – Banana Pancakes","mood":{"de":"Salz im Haar","pl":"Sól we włosach","en":"Salt in your hair"}}},{"id":"s02","order":20,"name":"Sevilla","country":"ES","lat":37.3891,"lng":-5.9845,"nights":1,"kind":"city","legKm":300,"legH":3.1,"toll":7,"climate":{"hi":18,"lo":7},"camp":{"name":"Camping Villsom (Dos Hermanas)","lat":37.278,"lng":-5.937,"price":35,"shower":true,"wc":true,"open":{"de":"Ganzjährig (zu 23.12.–15.1.)","pl":"Cały rok (zamknięte 23.12–15.01)","en":"All year (closed 23 Dec–15 Jan)"},"url":"https://campingvillsom.com/","note":{"de":"Warme Duschen inklusive, Bus nach Sevilla. Günstiger und näher: Wohnmobilplatz an der A-4 (20 € + 5 € Strom, Münzduschen, 24 h bewacht).","pl":"Ciepłe prysznice w cenie, autobus do Sewilli. Taniej i bliżej: parking dla kamperów przy A-4 (20 € + 5 € prąd, prysznice na żetony, strzeżony 24 h).","en":"Hot showers included, bus to Seville. Cheaper and closer: motorhome area by the A-4 (€20 + €5 power, coin showers, guarded 24 h)."}},"todo":[{"t":"Plaza de España","done":false},{"t":{"de":"Real Alcázar – Tickets vorab online","pl":"Real Alcázar – bilety wcześniej online","en":"Real Alcázar – book tickets online"},"done":false},{"t":{"de":"Sonnenuntergang auf den Setas (Metropol Parasol)","pl":"Zachód słońca na Setas (Metropol Parasol)","en":"Sunset on the Setas (Metropol Parasol)"},"done":false},{"t":{"de":"Tapas & Flamenco in Triana","pl":"Tapas i flamenco w Trianie","en":"Tapas & flamenco in Triana"},"done":false},{"t":{"de":"Durchs Barrio Santa Cruz schlendern","pl":"Spacer po Barrio Santa Cruz","en":"Wander through Barrio Santa Cruz"},"done":false}],"insta":{"de":"Plaza de España früh morgens, bevor die Reisebusse kommen – die Kachelbänke als Rahmen.","pl":"Plaza de España wcześnie rano, zanim przyjadą autokary – kafelkowe ławki jako rama.","en":"Plaza de España early, before the tour buses – the tiled benches as a frame."},"note":{"de":"Nur eine Nacht: früh los in Sagres, dann habt ihr Nachmittag und Abend in der Stadt.","pl":"Tylko jedna noc: wyjedźcie wcześnie z Sagres, wtedy macie popołudnie i wieczór w mieście.","en":"Just one night: leave Sagres early and you get the afternoon and evening in town."},"song":{"t":"Rosalía – Malamente","mood":{"de":"Flamenco im Blut","pl":"Flamenco we krwi","en":"Flamenco in the blood"}}},{"id":"s03","order":30,"name":"El Palmar","country":"ES","lat":36.2335,"lng":-6.0705,"nights":2,"kind":"surf","legKm":170,"legH":1.9,"toll":0,"climate":{"hi":17,"lo":9,"sea":16},"note":{"de":"Februar ist Surfsaison an der Costa de la Luz: Beachbreak, gut für Anfänger. Wasser ~16 °C → 4/3er Neo.","pl":"Luty to sezon surfingowy na Costa de la Luz: beach break, dobry dla początkujących. Woda ok. 16 °C → pianka 4/3.","en":"February is surf season on the Costa de la Luz: beach break, good for beginners. Water ~16 °C → 4/3 wetsuit."},"camp":{"name":"Camping El Palmar","lat":36.2606,"lng":-5.9323,"price":28,"shower":true,"wc":true,"open":{"de":"Ganzjährig","pl":"Cały rok","en":"All year"},"note":{"de":"Pool, Laden, 500 m zum Strand. Alternative: Camping Roche in Conil.","pl":"Basen, sklep, 500 m do plaży. Alternatywa: Camping Roche w Conil.","en":"Pool, shop, 500 m to the beach. Alternative: Camping Roche in Conil."}},"todo":[{"t":{"de":"Zusammen surfen – Board-Verleih & Surfschulen am Strand","pl":"Wspólny surfing – wypożyczalnie i szkoły na plaży","en":"Surf together – board rental & schools on the beach"},"done":false},{"t":{"de":"Vejer de la Frontera: weißes Dorf auf dem Hügel","pl":"Vejer de la Frontera: białe miasteczko na wzgórzu","en":"Vejer de la Frontera: white hilltop village"},"done":false},{"t":{"de":"Sonnenuntergang am Leuchtturm Cabo de Trafalgar","pl":"Zachód słońca przy latarni Cabo de Trafalgar","en":"Sunset at the Cabo de Trafalgar lighthouse"},"done":false},{"t":{"de":"Caños de Meca & Strandbars","pl":"Caños de Meca i bary na plaży","en":"Caños de Meca & beach bars"},"done":false}],"insta":{"de":"Dünenpfad zum Faro de Trafalgar im Gegenlicht.","pl":"Ścieżka przez wydmy do latarni Trafalgar pod światło.","en":"The dune path to the Trafalgar lighthouse, backlit."},"song":{"t":"Khruangbin – Maria También","mood":{"de":"Fenster runter, Sonne rein","pl":"Szyby w dół, słońce do środka","en":"Windows down, sun in"}}},{"id":"s04","order":40,"name":"Cádiz & El Puerto","country":"ES","lat":36.5297,"lng":-6.2925,"nights":1,"kind":"city","legKm":75,"legH":1,"toll":0,"climate":{"hi":17,"lo":10,"sea":16},"note":{"de":"Karnevalssamstag in Cádiz (Karneval 4.–14. Feb 2027)! Kostüm einpacken. Mit dem Katamaran von El Puerto nach Cádiz, kein Parkstress.","pl":"Karnawałowa sobota w Kadyksie (karnawał 4–14 lutego 2027)! Weźcie przebrania. Katamaranem z El Puerto do Kadyksu, bez szukania parkingu.","en":"Carnival Saturday in Cádiz (carnival 4–14 Feb 2027)! Pack costumes. Take the catamaran from El Puerto to Cádiz, no parking stress."},"camp":{"name":"Camping Playa Las Dunas (El Puerto)","lat":36.5883,"lng":-6.2403,"price":30,"shower":true,"wc":true,"open":{"de":"Ganzjährig","pl":"Cały rok","en":"All year"},"note":{"de":"Direkt am Strand. Zum Karneval vorher reservieren!","pl":"Przy samej plaży. Na karnawał zarezerwujcie wcześniej!","en":"Right on the beach. Book ahead for carnival!"}},"todo":[{"t":{"de":"Katamaran El Puerto → Cádiz","pl":"Katamaran El Puerto → Kadyks","en":"Catamaran El Puerto → Cádiz"},"done":false},{"t":{"de":"Chirigotas auf der Straße hören (Barrio de la Viña)","pl":"Posłuchać chirigot na ulicy (Barrio de la Viña)","en":"Listen to chirigotas in the street (Barrio de la Viña)"},"done":false},{"t":{"de":"Pescaíto frito & Tortillitas de camarones","pl":"Pescaíto frito i tortillitas de camarones","en":"Pescaíto frito & tortillitas de camarones"},"done":false},{"t":{"de":"Sonnenuntergang an La Caleta","pl":"Zachód słońca na La Caleta","en":"Sunset at La Caleta"},"done":false}],"insta":{"de":"La Caleta mit dem Castillo de San Sebastián im Abendlicht – plus eure Karnevalskostüme.","pl":"La Caleta z Castillo de San Sebastián w wieczornym świetle – i wasze karnawałowe stroje.","en":"La Caleta and the Castillo de San Sebastián in evening light – plus your carnival costumes."},"song":{"t":"Manu Chao – Me Gustas Tú","mood":{"de":"Karneval-Vorglühen","pl":"Rozgrzewka przed karnawałem","en":"Carnival warm-up"}}},{"id":"s05","order":50,"name":"Tarifa","country":"ES","lat":36.0143,"lng":-5.6044,"nights":2,"kind":"wind","legKm":115,"legH":1.5,"toll":0,"climate":{"hi":16,"lo":11,"sea":16},"note":{"de":"Windsurf-Hauptstadt Europas. Levante (Ost) bläst oft stark und ablandig bis sideshore, Poniente (West) bringt auflandigen Wind und Welle. Wind auf Windy/Windguru checken – bei Sturm-Levante lieber Bolonia & Düne.","pl":"Europejska stolica windsurfingu. Levante (wschodni) wieje często mocno, od lądu lub z boku; Poniente (zachodni) daje wiatr od morza i fale. Sprawdzajcie wiatr na Windy/Windguru – przy sztormowym Levante lepiej Bolonia i wydma.","en":"Europe's windsurf capital. Levante (east) often blows hard, offshore to side-shore; Poniente (west) brings onshore wind and waves. Check Windy/Windguru – on a storm Levante do Bolonia and the dune instead."},"camp":{"name":"Camping Torre de la Peña","lat":36.0565,"lng":-5.6588,"price":30,"shower":true,"wc":true,"open":{"de":"Ganzjährig","pl":"Cały rok","en":"All year"},"note":{"de":"Sanitär top bewertet, gegenüber vom Strand Los Lances. Alternative näher an der Stadt: Camping Río Jara.","pl":"Bardzo dobrze oceniane sanitariaty, naprzeciwko plaży Los Lances. Alternatywa bliżej miasta: Camping Río Jara.","en":"Top-rated facilities, opposite Los Lances beach. Closer to town: Camping Río Jara."}},"todo":[{"t":{"de":"Windsurfen Los Lances / Valdevaqueros","pl":"Windsurfing Los Lances / Valdevaqueros","en":"Windsurfing Los Lances / Valdevaqueros"},"done":false},{"t":{"de":"Bolonia: Riesendüne & römische Ruinen Baelo Claudia","pl":"Bolonia: wielka wydma i rzymskie ruiny Baelo Claudia","en":"Bolonia: giant dune & the Roman ruins of Baelo Claudia"},"done":false},{"t":{"de":"Altstadt & Blick nach Afrika","pl":"Stare miasto i widok na Afrykę","en":"Old town & the view of Africa"},"done":false},{"t":{"de":"Optional: Fähre nach Tanger (Reisepass!)","pl":"Opcjonalnie: prom do Tangeru (paszport!)","en":"Optional: ferry to Tangier (passport!)"},"done":false}],"insta":{"de":"Mirador del Estrecho an der N-340: Marokko zum Greifen nah.","pl":"Mirador del Estrecho przy N-340: Maroko na wyciągnięcie ręki.","en":"Mirador del Estrecho on the N-340: Morocco close enough to touch."},"song":{"t":"Fleetwood Mac – Dreams","mood":{"de":"Wind im Rücken","pl":"Wiatr w plecy","en":"Wind at your back"}}},{"id":"s06","order":60,"name":"Nerja","country":"ES","lat":36.7458,"lng":-3.8784,"nights":1,"kind":"nature","legKm":215,"legH":2.5,"toll":0,"climate":{"hi":18,"lo":9,"sea":15},"note":{"de":"Die AP-7 kostet hier Maut – die A-7 läuft parallel und ist gratis.","pl":"AP-7 jest tu płatna – równoległa A-7 jest za darmo.","en":"The AP-7 is tolled here – the parallel A-7 is free."},"camp":{"name":"Camping Nerja (Maro)","lat":36.7599,"lng":-3.835,"price":25,"shower":true,"wc":true,"open":{"de":"Ganzjährig außer Oktober","pl":"Cały rok oprócz października","en":"All year except October"},"note":{"de":"Meerblick, kleine Plätze, ab ca. 25 €.","pl":"Widok na morze, małe parcele, od ok. 25 €.","en":"Sea views, small pitches, from about €25."}},"todo":[{"t":"Balcón de Europa","done":false},{"t":{"de":"Cueva de Nerja (Tropfsteinhöhle)","pl":"Cueva de Nerja (jaskinia)","en":"Cueva de Nerja (caves)"},"done":false},{"t":{"de":"Frigiliana – weißes Bergdorf","pl":"Frigiliana – białe górskie miasteczko","en":"Frigiliana – white hill village"},"done":false},{"t":"Playa de Maro","done":false}],"insta":{"de":"Frigiliana: weiße Gassen, blaue Türen, Bougainvillea.","pl":"Frigiliana: białe uliczki, niebieskie drzwi, bugenwille.","en":"Frigiliana: white lanes, blue doors, bougainvillea."},"song":{"t":"Gipsy Kings – Volare","mood":{"de":"Küstenstraße","pl":"Nadmorska droga","en":"Coast road"}}},{"id":"s07","order":70,"name":"Cabo de Gata","country":"ES","lat":36.7672,"lng":-2.1064,"nights":1,"kind":"nature","legKm":185,"legH":2,"toll":0,"climate":{"hi":18,"lo":10,"sea":15},"note":{"de":"Wüstenküste und eine der trockensten Ecken Europas – im Februar oft der wärmste Stopp.","pl":"Pustynne wybrzeże i jeden z najsuchszych zakątków Europy – w lutym często najcieplejszy przystanek.","en":"Desert coast and one of Europe's driest corners – often the warmest stop in February."},"camp":{"name":"Camping Los Escullos","lat":36.8035,"lng":-2.0783,"price":30,"shower":true,"wc":true,"open":{"de":"Ganzjährig","pl":"Cały rok","en":"All year"},"note":{"de":"4 Sterne, mitten im Naturpark, Strand ~1 km.","pl":"4 gwiazdki, w środku parku przyrody, plaża ok. 1 km.","en":"4 stars, inside the natural park, beach ~1 km."}},"todo":[{"t":"Playa de los Genoveses & Mónsul","done":false},{"t":{"de":"Sonnenuntergang am Arrecife de las Sirenas","pl":"Zachód słońca przy Arrecife de las Sirenas","en":"Sunset at Arrecife de las Sirenas"},"done":false},{"t":"Isleta del Moro","done":false},{"t":{"de":"Küstenwanderung San José → Genoveses","pl":"Wędrówka wybrzeżem San José → Genoveses","en":"Coastal walk San José → Genoveses"},"done":false}],"insta":{"de":"Mónsul: die große Felswelle im Sand.","pl":"Mónsul: wielka skalna fala na piasku.","en":"Mónsul: the big rock wave on the sand."},"song":{"t":"Ennio Morricone – The Ecstasy of Gold","mood":{"de":"Western-Wüste: In Almería wurden Spaghetti-Western gedreht","pl":"Westernowa pustynia: w Almerii kręcono spaghetti westerny","en":"Western desert: spaghetti westerns were shot in Almería"}}},{"id":"s08","order":80,"name":"Valencia","country":"ES","lat":39.4699,"lng":-0.3763,"nights":1,"kind":"city","legKm":470,"legH":4.5,"toll":0,"climate":{"hi":18,"lo":8,"sea":14},"note":{"de":"Langer Fahrtag (~4,5 h). Früh los, Pause in Cartagena oder am Mar Menor.","pl":"Długi dzień jazdy (ok. 4,5 h). Wyjedźcie wcześnie, przerwa w Kartagenie albo nad Mar Menor.","en":"Long driving day (~4.5 h). Leave early, break in Cartagena or at the Mar Menor."},"camp":{"name":"Valencia Camper Park (Bétera)","lat":39.5795,"lng":-0.445,"price":20,"shower":true,"wc":true,"open":{"de":"Ganzjährig","pl":"Cały rok","en":"All year"},"note":{"de":"~20 €, Metro in 25 min ins Zentrum.","pl":"Ok. 20 €, metrem 25 min do centrum.","en":"About €20, metro to the centre in 25 min."}},"todo":[{"t":"Ciudad de las Artes y las Ciencias","done":false},{"t":"Mercado Central","done":false},{"t":{"de":"Turia-Park mit dem Rad","pl":"Park Turia na rowerze","en":"Turia park by bike"},"done":false},{"t":{"de":"Paella an der Albufera","pl":"Paella nad Albuferą","en":"Paella at the Albufera"},"done":false}],"insta":{"de":"Ciudad de las Artes zur blauen Stunde, Spiegelung im Wasserbecken.","pl":"Ciudad de las Artes o niebieskiej godzinie, odbicie w basenie.","en":"Ciudad de las Artes at blue hour, reflected in the pools."},"song":{"t":"Tame Impala – The Less I Know the Better","mood":{"de":"Langer Fahrtag, gute Laune","pl":"Długa trasa, dobry humor","en":"Long drive, good mood"}}},{"id":"s09","order":90,"name":"Barcelona","country":"ES","lat":41.3874,"lng":2.1686,"nights":1,"kind":"city","legKm":310,"legH":3.1,"toll":0,"climate":{"hi":15,"lo":7,"sea":13},"note":{"de":"Die AP-7 ist seit 2021 mautfrei. Mit dem Van nicht in die Stadt (Umweltzone ZBE) – Bus/Zug vom Campingplatz.","pl":"AP-7 jest bezpłatna od 2021. Kamperem nie wjeżdżajcie do miasta (strefa ZBE) – autobus/pociąg z kempingu.","en":"The AP-7 has been toll-free since 2021. Don't drive the van into town (ZBE low-emission zone) – bus or train from the campsite."},"camp":{"name":"Vilanova Park","lat":41.231,"lng":1.69,"price":35,"shower":true,"wc":true,"open":{"de":"Ganzjährig","pl":"Cały rok","en":"All year"},"note":{"de":"Bus nach Barcelona vor dem Tor. Alternative direkt am Meer: Stellplatz El Masnou (30 €, Zug ins Zentrum).","pl":"Autobus do Barcelony spod bramy. Alternatywa nad samym morzem: parking El Masnou (30 €, pociąg do centrum).","en":"Bus to Barcelona at the gate. Seafront alternative: El Masnou motorhome area (€30, train to the centre)."}},"todo":[{"t":{"de":"Bunkers del Carmel zum Sonnenuntergang","pl":"Bunkers del Carmel o zachodzie słońca","en":"Bunkers del Carmel at sunset"},"done":false},{"t":{"de":"Gotisches Viertel & El Born","pl":"Dzielnica Gotycka i El Born","en":"Gothic Quarter & El Born"},"done":false},{"t":"Barceloneta","done":false},{"t":{"de":"Vor der Grenze volltanken (La Jonquera) – Frankreich ist teurer","pl":"Zatankujcie do pełna przed granicą (La Jonquera) – we Francji drożej","en":"Fill up before the border (La Jonquera) – France is pricier"},"done":false}],"insta":{"de":"Bunkers del Carmel: ganz Barcelona im Abendlicht.","pl":"Bunkers del Carmel: cała Barcelona w wieczornym świetle.","en":"Bunkers del Carmel: all of Barcelona in evening light."},"song":{"t":"Freddie Mercury & Montserrat Caballé – Barcelona","mood":{"de":"Einmal ganz laut mitsingen","pl":"Raz zaśpiewać na cały głos","en":"Sing it loud, once"}}},{"id":"s10","order":100,"name":"Leucate","country":"FR","lat":42.91,"lng":3.05,"nights":1,"kind":"wind","legKm":270,"legH":2.8,"toll":6,"climate":{"hi":13,"lo":5,"sea":12},"note":{"de":"Tramontane-Revier: bläst oft mit 25–40 Knoten ablandig – stark und kalt, Wasser ~12 °C (5/4er Neo). Nur bei passendem Wind aufs Wasser – sonst Austern!","pl":"Akwen tramontany: wieje często 25–40 węzłów od lądu – mocno i zimno, woda ok. 12 °C (pianka 5/4). Na wodę tylko przy odpowiednim wietrze – inaczej ostrygi!","en":"Tramontane territory: often 25–40 knots offshore – strong and cold, water ~12 °C (5/4 wetsuit). Only go out if the wind suits – otherwise, oysters!"},"camp":{"name":"Camping Municipal Cap Leucate","lat":42.913,"lng":3.051,"price":20,"shower":true,"wc":true,"check":true,"open":{"de":"Ab 1. Februar (Saison 2026: 1.2.–30.11.)","pl":"Od 1 lutego (sezon 2026: 1.02–30.11)","en":"From 1 February (2026 season: 1 Feb–30 Nov)"},"note":{"de":"100 m zum Strand, ab 16,50 €. Öffnung 2027 kurz bestätigen.","pl":"100 m do plaży, od 16,50 €. Potwierdźcie otwarcie w 2027.","en":"100 m to the beach, from €16.50. Confirm the 2027 opening."}},"todo":[{"t":{"de":"Windsurfen bei Tramontane (Les Coussoules / La Franqui)","pl":"Windsurfing przy tramontanie (Les Coussoules / La Franqui)","en":"Windsurf the tramontane (Les Coussoules / La Franqui)"},"done":false},{"t":{"de":"Austern direkt am Étang de Leucate","pl":"Ostrygi prosto znad Étang de Leucate","en":"Oysters straight from the Étang de Leucate"},"done":false},{"t":{"de":"Klippenweg am Cap Leucate","pl":"Ścieżka po klifach Cap Leucate","en":"Cliff path at Cap Leucate"},"done":false}],"insta":{"de":"Klippen und Leuchtturm von Cap Leucate über dem Meer.","pl":"Klify i latarnia Cap Leucate nad morzem.","en":"The cliffs and lighthouse of Cap Leucate above the sea."},"song":{"t":"Phoenix – 1901","mood":{"de":"Bonjour la France","pl":"Bonjour la France","en":"Bonjour la France"}}},{"id":"s12","order":120,"name":"Lyon","country":"FR","lat":45.764,"lng":4.8357,"nights":1,"kind":"city","legKm":450,"legH":4.3,"toll":55,"climate":{"hi":9,"lo":1},"note":{"de":"Valentinstag in Lyon, der Hauptstadt des guten Essens. Langer Fahrtag (~4,5 h) – unterwegs Pause am Pont du Gard. Ab hier wird es nachts frostig: Heizlüfter an den Campingplatz-Strom. Crit'Air-Plakette nicht vergessen.","pl":"Walentynki w Lyonie, stolicy dobrego jedzenia. Długi dzień jazdy (ok. 4,5 h) – po drodze przerwa przy Pont du Gard. Od tego miejsca noce są mroźne: termowentylator na prąd z kempingu. Nie zapomnijcie naklejki Crit'Air.","en":"Valentine's Day in Lyon, the capital of good food. Long driving day (~4.5 h) – break at the Pont du Gard on the way. From here, nights get frosty: fan heater on campsite power. Don't forget the Crit'Air sticker."},"camp":{"name":"Camping de Lyon (Dardilly)","lat":45.8189,"lng":4.7623,"price":28,"shower":true,"wc":true,"open":{"de":"Ganzjährig","pl":"Cały rok","en":"All year"},"note":{"de":"9 km nördlich, Bus in die Stadt, ab ca. 24 €.","pl":"9 km na północ, autobus do miasta, od ok. 24 €.","en":"9 km north, bus into town, from about €24."}},"todo":[{"t":{"de":"Pont du Gard (auf dem Weg)","pl":"Pont du Gard (po drodze)","en":"Pont du Gard (on the way)"},"done":false},{"t":{"de":"Valentinsdinner im Bouchon","pl":"Walentynkowa kolacja w bouchon","en":"Valentine's dinner in a bouchon"},"done":false},{"t":{"de":"Vieux Lyon & die Traboules","pl":"Vieux Lyon i traboules","en":"Vieux Lyon & the traboules"},"done":false},{"t":{"de":"Aussicht von Fourvière","pl":"Widok z Fourvière","en":"View from Fourvière"},"done":false}],"insta":{"de":"Von Fourvière über die Dächer, die Saône im Vordergrund.","pl":"Z Fourvière nad dachami, Saona na pierwszym planie.","en":"From Fourvière across the rooftops, the Saône in front."},"song":{"t":"Édith Piaf – La Vie en rose","mood":{"de":"Valentinstag","pl":"Walentynki","en":"Valentine's Day"}}},{"id":"s13","order":130,"name":"Colmar","country":"FR","lat":48.0794,"lng":7.3585,"nights":1,"kind":"city","legKm":380,"legH":3.8,"toll":40,"climate":{"hi":7,"lo":-1},"note":{"de":"Über Besançon und Mulhouse bleibt ihr unter ~400 m. Bei Schneeprognose: Winterreifen-Regeln in den französischen Bergdepartements beachten.","pl":"Przez Besançon i Miluzę trzymacie się poniżej ok. 400 m. Przy prognozie śniegu: przepisy o oponach zimowych we francuskich departamentach górskich.","en":"Via Besançon and Mulhouse you stay below ~400 m. If snow is forecast, mind the winter-tyre rules in French mountain départements."},"camp":{"name":"Aire Onlypark Colmar","lat":48.0806,"lng":7.3747,"price":16,"shower":false,"wc":false,"check":true,"open":{"de":"Ganzjährig","pl":"Cały rok","en":"All year"},"note":{"de":"13–19 €, Strom, aber keine Dusche/WC. Camping de l'Ill (mit Dusche) öffnet meist erst im Frühjahr – vorher prüfen.","pl":"13–19 €, prąd, ale bez prysznica/WC. Camping de l'Ill (z prysznicem) zwykle otwiera się dopiero wiosną – sprawdźcie.","en":"€13–19, power, but no shower/WC. Camping de l'Ill (with showers) usually opens in spring – check first."}},"todo":[{"t":"Petite Venise","done":false},{"t":{"de":"Eguisheim – Dorf in Kreisen","pl":"Eguisheim – wioska w kręgach","en":"Eguisheim – village built in circles"},"done":false},{"t":{"de":"Flammkuchen & Elsässer Wein","pl":"Tarte flambée i wino alzackie","en":"Tarte flambée & Alsace wine"},"done":false}],"insta":{"de":"Petite Venise von der Brücke in der Rue de Turenne.","pl":"Petite Venise z mostu przy Rue de Turenne.","en":"Petite Venise from the bridge on Rue de Turenne."},"song":{"t":"Air – La femme d'argent","mood":{"de":"Fachwerk & Nebel","pl":"Mgła i szachulec","en":"Timber frames & mist"}}},{"id":"s14","order":140,"name":"Bingen am Rhein","country":"DE","lat":49.9667,"lng":7.899,"nights":1,"kind":"nature","legKm":270,"legH":2.8,"toll":0,"climate":{"hi":6,"lo":0},"note":{"de":"Morgen nicht über den Hunsrück, sondern unten am Rhein entlang (B9, Loreley!) bis Koblenz/Bonn – das Tal bleibt meist schneefrei.","pl":"Jutro nie przez Hunsrück, tylko dołem wzdłuż Renu (B9, Lorelei!) do Koblencji/Bonn – w dolinie zwykle nie ma śniegu.","en":"Tomorrow skip the Hunsrück and follow the Rhine (B9, Loreley!) to Koblenz/Bonn – the valley usually stays snow-free."},"camp":{"name":"Campingplatz Hindenburgbrücke (Bingen-Kempten)","lat":49.9693,"lng":7.9385,"price":25,"shower":true,"wc":true,"check":true,"open":{"de":"Laut Gästen auch im Winter","pl":"Według gości także zimą","en":"Guests report winter opening"},"note":{"de":"Warmes Waschhaus laut Bewertungen. Öffnung vorher telefonisch klären.","pl":"Według opinii ciepła łazienka. Otwarcie potwierdźcie telefonicznie.","en":"Warm wash house according to reviews. Confirm opening by phone."}},"todo":[{"t":{"de":"Fähre nach Rüdesheim","pl":"Prom do Rüdesheim","en":"Ferry to Rüdesheim"},"done":false},{"t":{"de":"Loreley & Burgen im Mittelrheintal","pl":"Lorelei i zamki w dolinie środkowego Renu","en":"Loreley & the Middle Rhine castles"},"done":false},{"t":{"de":"Rheingauer Wein probieren","pl":"Spróbować wina z Rheingau","en":"Taste Rheingau wine"},"done":false}],"insta":{"de":"Der Loreley-Felsen vom Aussichtspunkt Maria Ruh auf der anderen Rheinseite.","pl":"Skała Lorelei z punktu widokowego Maria Ruh po drugiej stronie Renu.","en":"The Loreley rock from the Maria Ruh viewpoint across the river."},"song":{"t":"Kraftwerk – Autobahn","mood":{"de":"Deutschland, endlich","pl":"Niemcy, wreszcie","en":"Germany, at last"}}},{"id":"s15","order":150,"name":"Hannover · Blauer See","country":"DE","lat":52.4204,"lng":9.5466,"nights":1,"kind":"transit","legKm":430,"legH":4.6,"toll":0,"climate":{"hi":5,"lo":-1},"note":{"de":"Fahrtag (~4,5 h): Rhein → Köln → A1/A2. Kasseler Berge und Sauerland meiden, dort liegt im Februar oft Schnee. Morgen nur ~3,5 h bis Eberswalde.","pl":"Dzień jazdy (ok. 4,5 h): Ren → Kolonia → A1/A2. Omijajcie Kasseler Berge i Sauerland, w lutym często leży tam śnieg. Jutro tylko ok. 3,5 h do Eberswalde.","en":"Driving day (~4.5 h): Rhine → Cologne → A1/A2. Avoid the Kassel hills and the Sauerland, often snowy in February. Tomorrow only ~3.5 h to Eberswalde."},"camp":{"name":"Camping Blauer See (Garbsen)","lat":52.4204,"lng":9.5466,"price":24,"shower":true,"wc":true,"open":{"de":"Ganzjährig","pl":"Cały rok","en":"All year"},"note":{"de":"Direkt an der A2 (Abfahrt Garbsen), ab ca. 24 €. Eher Zwischenstopp als Traumplatz.","pl":"Tuż przy A2 (zjazd Garbsen), od ok. 24 €. Raczej przystanek niż wymarzone miejsce.","en":"Right off the A2 (Garbsen exit), from about €24. A stopover rather than a dream spot."}},"todo":[{"t":{"de":"Steinhuder Meer zum Sonnenuntergang (20 min)","pl":"Steinhuder Meer o zachodzie słońca (20 min)","en":"Steinhuder Meer at sunset (20 min)"},"done":false},{"t":{"de":"Herrenhäuser Gärten","pl":"Ogrody Herrenhausen","en":"Herrenhausen Gardens"},"done":false}],"song":{"t":"Peter Fox – Haus am See","mood":{"de":"Fernweh","pl":"Tęsknota za drogą","en":"Wanderlust"}}},{"id":"s20","order":165,"name":"Eberswalde","country":"DE","lat":52.8336,"lng":13.8219,"nights":2,"kind":"family","legKm":330,"legH":3.4,"toll":0,"climate":{"hi":3,"lo":-3},"note":{"de":"Zwei Nächte bei Nils' Eltern: Waschmaschine, warme Dusche, richtiges Bett. Von hier sind es nur rund 4,5 h bis Gdańsk.","pl":"Dwie noce u rodziców Nilsa: pralka, ciepły prysznic, prawdziwe łóżko. Stąd do Gdańska tylko ok. 4,5 h.","en":"Two nights at Nils's parents': washing machine, hot shower, a real bed. From here it's only about 4.5 h to Gdańsk."},"camp":{"name":"Bei Nils' Eltern","price":0,"shower":true,"wc":true,"open":{"de":"Immer","pl":"Zawsze","en":"Always"}},"todo":[{"t":{"de":"Neos & Wäsche waschen","pl":"Wyprać pianki i ubrania","en":"Wash wetsuits & laundry"},"done":false},{"t":{"de":"Kaffee & Kuchen mit den Eltern","pl":"Kawa i ciasto z rodzicami","en":"Coffee & cake with the parents"},"done":false},{"t":{"de":"Schiffshebewerk Niederfinow (15 min)","pl":"Podnośnia statków Niederfinow (15 min)","en":"Niederfinow boat lift (15 min)"},"done":false},{"t":{"de":"Kloster Chorin (15 min)","pl":"Klasztor Chorin (15 min)","en":"Chorin Abbey (15 min)"},"done":false}],"insta":{"de":"Das Schiffshebewerk Niederfinow – ein Stahlriese, im Nebel am schönsten.","pl":"Podnośnia w Niederfinow – stalowy olbrzym, najpiękniejszy we mgle.","en":"The Niederfinow boat lift – a steel giant, best in the fog."},"song":{"t":"AnnenMayKantereit – Pocahontas","mood":{"de":"Heimkommen zu Nils' Eltern","pl":"Do rodziców Nilsa","en":"Coming home to Nils's parents"}}},{"id":"s17","order":170,"name":"Gdańsk","country":"PL","lat":54.352,"lng":18.6466,"nights":1,"kind":"goal","legKm":435,"legH":4.6,"toll":0,"climate":{"hi":2,"lo":-3},"note":{"de":"Ziel! Über Szczecin und die S6 – alles mautfrei. In Polen nochmal volltanken, Diesel ist dort am billigsten.","pl":"Cel! Przez Szczecin i S6 – bez opłat. W Polsce zatankujcie do pełna, diesel jest tam najtańszy.","en":"Destination! Via Szczecin and the S6 – all toll-free. Fill up in Poland, diesel is cheapest there."},"todo":[{"t":{"de":"Długi Targ & Motława","pl":"Długi Targ i Motława","en":"Długi Targ & the Motława"},"done":false},{"t":{"de":"Molo in Sopot","pl":"Molo w Sopocie","en":"Sopot pier"},"done":false},{"t":"Pierogi!","done":false}],"insta":{"de":"Der Kran an der Motława zur blauen Stunde.","pl":"Żuraw nad Motławą o niebieskiej godzinie.","en":"The Crane on the Motława at blue hour."},"song":{"t":"Dawid Podsiadło – Małomiasteczkowy","mood":{"de":"Witaj w domu","pl":"Witaj w domu","en":"Witaj w domu"}}},{"id":"s18","order":180,"name":"Kiel","country":"DE","lat":54.3233,"lng":10.1228,"nights":0,"kind":"end","legKm":760,"legH":7.8,"toll":0,"climate":{"hi":4,"lo":-1},"note":{"de":"Nur Nils: Heimweg über Szczecin – Rostock – Lübeck. Gern auf zwei Tage aufteilen.","pl":"Tylko Nils: droga do domu przez Szczecin – Rostock – Lubekę. Można podzielić na dwa dni.","en":"Nils only: the way home via Szczecin – Rostock – Lübeck. Fine to split over two days."},"song":{"t":"Bon Iver – Holocene","mood":{"de":"Allein zurück, voller Erinnerungen","pl":"Sam z powrotem, pełen wspomnień","en":"Alone again, full of memories"}}}],"bucket":[{"id":"b01","order":1,"text":{"de":"Die erste Welle zusammen","pl":"Pierwsza wspólna fala","en":"Our first wave together"},"done":false},{"id":"b13","order":1.5,"text":{"de":"Sonnenuntergang am Ende der Welt (Sagres)","pl":"Zachód słońca na końcu świata (Sagres)","en":"Sunset at the end of the world (Sagres)"},"done":false},{"id":"b02","order":2,"text":{"de":"Sonnenuntergang am Cabo de Trafalgar","pl":"Zachód słońca na Cabo de Trafalgar","en":"Sunset at Cabo de Trafalgar"},"done":false},{"id":"b03","order":3,"text":{"de":"Im Karnevalskostüm durch Cádiz","pl":"W karnawałowym przebraniu przez Kadyks","en":"Through Cádiz in carnival costume"},"done":false},{"id":"b04","order":4,"text":{"de":"Afrika sehen (Tarifa)","pl":"Zobaczyć Afrykę (Tarifa)","en":"See Africa (Tarifa)"},"done":false},{"id":"b05","order":5,"text":{"de":"Im Februar im Mittelmeer baden","pl":"Kąpiel w Morzu Śródziemnym w lutym","en":"Swim in the Mediterranean in February"},"done":false},{"id":"b06","order":6,"text":{"de":"Echte Paella in Valencia","pl":"Prawdziwa paella w Walencji","en":"Real paella in Valencia"},"done":false},{"id":"b07","order":7,"text":{"de":"Austern in Leucate","pl":"Ostrygi w Leucate","en":"Oysters in Leucate"},"done":false},{"id":"b08","order":8,"text":{"de":"Valentinsdinner in Lyon","pl":"Walentynkowa kolacja w Lyonie","en":"Valentine's dinner in Lyon"},"done":false},{"id":"b09","order":9,"text":{"de":"Ein Foto mit Nils' Eltern","pl":"Zdjęcie z rodzicami Nilsa","en":"A photo with Nils's parents"},"done":false},{"id":"b10","order":10,"text":{"de":"Ein Sonnenaufgang durch die Schiebetür","pl":"Wschód słońca przez drzwi przesuwne","en":"A sunrise through the sliding door"},"done":false},{"id":"b11","order":11,"text":{"de":"Eine Nacht frei stehen (park4night)","pl":"Jedna noc na dziko (park4night)","en":"One night wild camping (park4night)"},"done":false},{"id":"b12","order":12,"text":{"de":"Pierogi in Gdańsk","pl":"Pierogi w Gdańsku","en":"Pierogi in Gdańsk"},"done":false}]}</script>
+<script>
+{
+/* ================= i18n ================= */
+const L={
+de:{tabs:["Heute","Route","Pass","Tagebuch","Kasse","Mehr"],days:"Tage",nights:"Nächte",night:"Nacht",add:"+ Stopp",addHint:"Tippe auf die Karte, wo der neue Stopp hin soll",cancel:"Abbrechen",save:"Speichern",edit:"Bearbeiten",del:"Löschen",delQ:"Wirklich löschen?",earlier:"Früher",later:"Später",camp:"Stellplatz",shower:"Dusche",wc:"WC",noShower:"keine Dusche",perNight:"/Nacht",check:"Öffnung vorher prüfen",todo:"Vorhaben",newTodo:"Neuer Punkt …",insta:"Foto-Spot",notes:"Notizen",leg:"Anfahrt",toll:"Maut",fuel:"Diesel",est:"geschätzt",nav:"Route in Google Maps",navCamp:"Zum Stellplatz",p4n:"park4night in der Nähe",web:"Website",climate:"Februar-Klima",day:"Tag",nightT:"Nacht",water:"Wasser",sunset:"Sonnenuntergang",golden:"Goldene Stunde ab",forecast:"Vorhersage",fcNone:"Live-Vorhersage ca. 10 Tage vorher über die Links:",fcUpd:"Stand",windy:"Wind & Wellen",meteo:"Wetter",kinds:{start:"Start",city:"Stadt",surf:"Surfen",wind:"Windsurfen",nature:"Natur",transit:"Etappe",family:"Familie",goal:"Ziel",end:"Heimweg"},onTime:"Pünktlich in Gdańsk",late:"{n} {u} zu spät für den {d}",early:"{n} {u} Puffer bis zum {d}",du:["Tag","Tage"],arrive:"Ankunft",longDay:"Langer Fahrtag",today:"Heute",homeLeg:"Heimweg Nils",plan:"Geplant",spent:"Ausgegeben",camps:"Stellplätze",total:"Gesamt",perDay:"pro Tag",fuelCalc:"Spritrechner",fuelNote:"{c} l/100 km × Dieselpreis je Land (Mittel aus Start- und Zielland jeder Etappe). Preise änderst du unter „Mehr“.",country:"Land",liters:"Liter",price:"€/l",addExp:"Ausgabe eintragen",amount:"Betrag (€)",cat:"Kategorie",who:"Bezahlt von",note:"Notiz",date:"Datum",cats:{fuel:"Diesel",camp:"Stellplatz",food:"Essen",fun:"Erlebnisse",toll:"Maut",other:"Sonstiges"},even:"Ihr seid quitt.",owes:"{b} gibt {a} noch {x}",noExp:"Noch keine Ausgaben – die erste Tankfüllung kommt bestimmt.",paidTotal:"hat bezahlt",bucket:"Bucket List",newEntry:"Neuer Eintrag",whatToday:"Was war heute los?",photo:"Foto",post:"Eintragen",noEntries:"Noch leer. Der erste Eintrag gehört an Tag 1.",story:"Story-Karte",storySub:"Eine Karte im Instagram-Story-Format mit Stopp, Stempel, Route und – wenn ihr wollt – einem Foto aus dem Tagebuch.",make:"Story-Karte erstellen",download:"Speichern",share:"Teilen",holdSave:"Bild gedrückt halten zum Speichern.",withPhoto:"Foto",none:"ohne",warmth:"Wärmekurve",warmthSub:"Februar-Durchschnitt an jedem Stopp, Tag und Nacht. Ab Lyon wird es nachts frostig.",tips:"Unterwegs im Winter",stops:"Stopp",settings:"Einstellungen",names:"Name",consumption:"Verbrauch (l/100 km)",prices:"Dieselpreise (€/l)",pricesNote:"Stand Ende Nov 2026 (fuel-prices.eu). Deutschland nach Ende des Steuerrabatts geschätzt.",startD:"Abfahrt",targetD:"Ankunft Gdańsk spätestens",budget:"Budget gesamt (€)",exports:"Exportieren",ics:"Kalender (.ics)",json:"Backup (.json)",live:"Synchron",offline:"Offline – synct später",local:"Nur dieses Gerät",conn:"Verbinde …",localBanner:"Gerade ohne gemeinsamen Speicher: Änderungen bleiben auf diesem Gerät.",empty:"Noch kein Plan gespeichert.",loadSeed:"Routenvorschlag laden",readonly:"Du hast hier nur Leserechte.",wait:"Einen Moment – verbinde mit eurem Plan …",name:"Name",pos:"Koordinaten oder Google-Maps-Link",posPh:"z. B. 36.01, -5.60 oder Maps-Link",kind:"Art",legKm:"km ab vorherigem Stopp",legH:"Fahrzeit (h)",auto:"leer = automatisch",campName:"Stellplatz-Name",campPrice:"Preis/Nacht (€)",campUrl:"Website (https://…)",campOpen:"Öffnung",campNote:"Notiz Stellplatz",songF:"Song zur Fahrt (Interpret – Titel)",newStop:"Neuer Stopp",saved:"Gespeichert",deleted:"Gelöscht",photoFail:"Foto-Upload ging nicht.",dlFail:"Speichern ging nicht – Bild gedrückt halten.",wk:["So","Mo","Di","Mi","Do","Fr","Sa"],mo:["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"],storyDay:"Tag {n} von {t}",storyKm:"{k} km unterwegs",storyNext:"als Nächstes: {x}",distNote:"Kilometer sind Straßen-Schätzungen; die genaue Route zeigt Google Maps.",longNote:"Längster Fahrtag",avg:"Ø pro Fahrtag",
+ cdN:"noch {n} Tage",cd1:"morgen geht's los!",cd0:"heute geht's los!",cdSub:"Abfahrt {d} in Faro · {t} Tage · {k} km bis Gdańsk",dayOf:"Tag {n} von {t}",doneTrip:"Geschafft!",doneSub:"{k} km, {s} Stempel und viel zu viele Fotos.",firstNight:"Erste Nacht",tonight:"Heute Nacht",nextLeg:"Nächste Etappe",noNext:"Das war die letzte Etappe.",chal:"Foto-Challenge",chalDone:"Geschafft",tomorrow:"Morgen",song:"Song zur Fahrt",spotify:"In Spotify suchen",stampIt:"Abstempeln",stamped:"Gestempelt",passT:"Stempelpass",passSub:"{n} von {t} Stempeln",passLead:"Jeder Stopp bekommt einen Stempel – tippt ihn an, wenn ihr angekommen seid.",unstamp:"Stempel entfernen?",letters:"Open-When-Briefe",lettersSub:"Kleine Briefe, die sich erst an einem bestimmten Tag oder Ort öffnen lassen.",write:"Brief schreiben",openWhen:"Öffnen, wenn …",openWhenPh:"… wir in Cádiz ankommen",forW:"Für",fromW:"Von",unlockStop:"Öffnen bei Ankunft in",unlockDate:"oder ab Datum",seal:"Versiegeln",sealed:"versiegelt bis {d}",openNow:"Jetzt öffnen",waiting:"wartet auf {n}",noLetters:"Noch keine Briefe. Schreib den ersten!",opened:"geöffnet",close:"Schließen",lettersReady:"{n} Brief(e) können geöffnet werden",lettersSealed:"{n} versiegelte Brief(e) warten",who:"Wer benutzt dieses Gerät?",me:"Ich bin",install:"Als App installieren",installTxt:"iPhone: in Safari auf Teilen → „Zum Home-Bildschirm“. Android & Laptop: im Browser-Menü „App installieren“.",login:"Anmelden",signup:"Konto erstellen",email:"E-Mail",password:"Passwort",loginSub:"Einmal pro Gerät – danach bleibt ihr angemeldet, auch offline.",noSync:"Ohne Sync weiter (nur dieses Gerät)",logout:"Abmelden",denied:"Kein Zugriff: Diese E-Mail ist in den Firestore-Regeln nicht freigeschaltet.",account:"Konto & Sync",signedAs:"Angemeldet als {e}",before:"Vor der Abfahrt",passProgress:"Stempel",bucketProgress:"Bucket List",allChal:"Alle Challenges",unlockMissing:"Bitte Stopp oder Datum wählen.",dlNo:"Speichern ist hier nicht möglich."},
+pl:{tabs:["Dziś","Trasa","Paszport","Dziennik","Kasa","Więcej"],days:"dni",nights:"noce",night:"noc",add:"+ Przystanek",addHint:"Dotknij mapy w miejscu nowego przystanku",cancel:"Anuluj",save:"Zapisz",edit:"Edytuj",del:"Usuń",delQ:"Na pewno usunąć?",earlier:"Wcześniej",later:"Później",camp:"Nocleg",shower:"Prysznic",wc:"WC",noShower:"bez prysznica",perNight:"/noc",check:"Sprawdźcie wcześniej, czy otwarte",todo:"Do zrobienia",newTodo:"Nowy punkt …",insta:"Miejsce na zdjęcie",notes:"Notatki",leg:"Dojazd",toll:"Opłaty",fuel:"Paliwo",est:"szacunkowo",nav:"Trasa w Google Maps",navCamp:"Do noclegu",p4n:"park4night w pobliżu",web:"Strona",climate:"Klimat w lutym",day:"Dzień",nightT:"Noc",water:"Woda",sunset:"Zachód słońca",golden:"Złota godzina od",forecast:"Prognoza",fcNone:"Prognoza na żywo ok. 10 dni wcześniej przez linki:",fcUpd:"Stan",windy:"Wiatr i fale",meteo:"Pogoda",kinds:{start:"Start",city:"Miasto",surf:"Surfing",wind:"Windsurfing",nature:"Natura",transit:"Etap",family:"Rodzina",goal:"Cel",end:"Droga do domu"},onTime:"Na czas w Gdańsku",late:"{n} {u} za późno względem {d}",early:"{n} {u} zapasu do {d}",du:["dzień","dni"],arrive:"Przyjazd",longDay:"Długi dzień jazdy",today:"Dziś",homeLeg:"Powrót Nilsa",plan:"Plan",spent:"Wydane",camps:"Noclegi",total:"Razem",perDay:"dziennie",fuelCalc:"Kalkulator paliwa",fuelNote:"{c} l/100 km × cena diesla w danym kraju (średnia z kraju startu i celu każdego etapu). Ceny zmienisz w „Więcej”.",country:"Kraj",liters:"Litry",price:"€/l",addExp:"Dodaj wydatek",amount:"Kwota (€)",cat:"Kategoria",who:"Zapłacił(a)",note:"Notatka",date:"Data",cats:{fuel:"Paliwo",camp:"Nocleg",food:"Jedzenie",fun:"Atrakcje",toll:"Opłaty",other:"Inne"},even:"Jesteście kwita.",owes:"{b} oddaje {a} jeszcze {x}",noExp:"Jeszcze brak wydatków – pierwsze tankowanie na pewno zaraz będzie.",paidTotal:"zapłacił(a)",bucket:"Lista marzeń",newEntry:"Nowy wpis",whatToday:"Co dziś się wydarzyło?",photo:"Zdjęcie",post:"Dodaj",noEntries:"Jeszcze pusto. Pierwszy wpis należy do dnia 1.",story:"Grafika na relację",storySub:"Grafika w formacie relacji na Instagramie z przystankiem, pieczątką, trasą i – jeśli chcecie – zdjęciem z dziennika.",make:"Stwórz grafikę",download:"Zapisz",share:"Udostępnij",holdSave:"Przytrzymaj obraz, aby zapisać.",withPhoto:"Zdjęcie",none:"bez",warmth:"Krzywa ciepła",warmthSub:"Średnia lutowa na każdym przystanku, w dzień i w nocy. Od Lyonu noce są mroźne.",tips:"W drodze zimą",stops:"Przystanek",settings:"Ustawienia",names:"Imię",consumption:"Spalanie (l/100 km)",prices:"Ceny diesla (€/l)",pricesNote:"Stan na koniec listopada 2026 (fuel-prices.eu). Niemcy szacunkowo po końcu ulgi podatkowej.",startD:"Wyjazd",targetD:"Przyjazd do Gdańska najpóźniej",budget:"Budżet łącznie (€)",exports:"Eksport",ics:"Kalendarz (.ics)",json:"Kopia (.json)",live:"Zsynchronizowane",offline:"Offline – zsynchronizuje się później",local:"Tylko to urządzenie",conn:"Łączenie …",localBanner:"Brak wspólnego zapisu: zmiany zostają na tym urządzeniu.",empty:"Brak zapisanego planu.",loadSeed:"Wczytaj propozycję trasy",readonly:"Masz tu tylko prawo do odczytu.",wait:"Chwilę – łączę z waszym planem …",name:"Nazwa",pos:"Współrzędne lub link z Google Maps",posPh:"np. 36.01, -5.60 albo link",kind:"Rodzaj",legKm:"km od poprzedniego przystanku",legH:"Czas jazdy (h)",auto:"puste = automatycznie",campName:"Nazwa noclegu",campPrice:"Cena/noc (€)",campUrl:"Strona (https://…)",campOpen:"Otwarcie",campNote:"Notatka o noclegu",songF:"Piosenka na drogę (wykonawca – tytuł)",newStop:"Nowy przystanek",saved:"Zapisano",deleted:"Usunięto",photoFail:"Nie udało się wgrać zdjęcia.",dlFail:"Nie udało się zapisać – przytrzymaj obraz.",wk:["nd","pn","wt","śr","cz","pt","sb"],mo:["sty","lut","mar","kwi","maj","cze","lip","sie","wrz","paź","lis","gru"],storyDay:"Dzień {n} z {t}",storyKm:"{k} km w drodze",storyNext:"następnie: {x}",distNote:"Kilometry to szacunki drogowe; dokładną trasę pokaże Google Maps.",longNote:"Najdłuższy dzień jazdy",avg:"Śr. na dzień jazdy",
+ cdN:"jeszcze {n} dni",cd1:"jutro ruszamy!",cd0:"dziś ruszamy!",cdSub:"Wyjazd {d} z Faro · {t} dni · {k} km do Gdańska",dayOf:"Dzień {n} z {t}",doneTrip:"Udało się!",doneSub:"{k} km, {s} pieczątek i o wiele za dużo zdjęć.",firstNight:"Pierwsza noc",tonight:"Dziś nocujemy",nextLeg:"Następny etap",noNext:"To był ostatni etap.",chal:"Wyzwanie foto",chalDone:"Zrobione",tomorrow:"Jutro",song:"Piosenka na drogę",spotify:"Szukaj w Spotify",stampIt:"Przybij pieczątkę",stamped:"Przybite",passT:"Paszport podróży",passSub:"{n} z {t} pieczątek",passLead:"Każdy przystanek ma swoją pieczątkę – dotknijcie jej, gdy dojedziecie.",unstamp:"Usunąć pieczątkę?",letters:"Listy „Otwórz, gdy…”",lettersSub:"Małe listy, które można otworzyć dopiero w określonym dniu lub miejscu.",write:"Napisz list",openWhen:"Otwórz, gdy …",openWhenPh:"… dojedziemy do Kadyksu",forW:"Dla",fromW:"Od",unlockStop:"Otworzyć po przyjeździe do",unlockDate:"lub od daty",seal:"Zapieczętuj",sealed:"zapieczętowany do {d}",openNow:"Otwórz teraz",waiting:"czeka na {n}",noLetters:"Jeszcze brak listów. Napisz pierwszy!",opened:"otwarty",close:"Zamknij",lettersReady:"Listy do otwarcia: {n}",lettersSealed:"Zapieczętowane listy: {n}",who:"Kto używa tego urządzenia?",me:"Jestem",install:"Zainstaluj jako aplikację",installTxt:"iPhone: w Safari Udostępnij → „Do ekranu początkowego”. Android i laptop: w menu przeglądarki „Zainstaluj aplikację”.",login:"Zaloguj się",signup:"Załóż konto",email:"E-mail",password:"Hasło",loginSub:"Raz na urządzenie – potem zostajecie zalogowani, także offline.",noSync:"Dalej bez synchronizacji (tylko to urządzenie)",logout:"Wyloguj",denied:"Brak dostępu: ten e-mail nie jest dodany w regułach Firestore.",account:"Konto i synchronizacja",signedAs:"Zalogowano jako {e}",before:"Przed wyjazdem",passProgress:"Pieczątki",bucketProgress:"Lista marzeń",allChal:"Wszystkie wyzwania",unlockMissing:"Wybierz przystanek albo datę.",dlNo:"Zapisywanie nie jest tu możliwe."},
+en:{tabs:["Today","Route","Passport","Journal","Money","More"],days:"days",nights:"nights",night:"night",add:"+ Stop",addHint:"Tap the map where the new stop should go",cancel:"Cancel",save:"Save",edit:"Edit",del:"Delete",delQ:"Really delete?",earlier:"Earlier",later:"Later",camp:"Place to sleep",shower:"Shower",wc:"WC",noShower:"no shower",perNight:"/night",check:"Check opening first",todo:"Things to do",newTodo:"New item …",insta:"Photo spot",notes:"Notes",leg:"Getting there",toll:"Tolls",fuel:"Fuel",est:"estimated",nav:"Route in Google Maps",navCamp:"To the campsite",p4n:"park4night nearby",web:"Website",climate:"February climate",day:"Day",nightT:"Night",water:"Water",sunset:"Sunset",golden:"Golden hour from",forecast:"Forecast",fcNone:"Live forecast about 10 days ahead via the links:",fcUpd:"As of",windy:"Wind & waves",meteo:"Weather",kinds:{start:"Start",city:"City",surf:"Surfing",wind:"Windsurfing",nature:"Nature",transit:"Stopover",family:"Family",goal:"Goal",end:"Home leg"},onTime:"On time in Gdańsk",late:"{n} {u} late for {d}",early:"{n} {u} to spare before {d}",du:["day","days"],arrive:"Arrival",longDay:"Long driving day",today:"Today",homeLeg:"Nils's way home",plan:"Planned",spent:"Spent",camps:"Campsites",total:"Total",perDay:"per day",fuelCalc:"Fuel calculator",fuelNote:"{c} l/100 km × diesel price per country (average of each leg's start and end country). Change prices under “More”.",country:"Country",liters:"Litres",price:"€/l",addExp:"Add expense",amount:"Amount (€)",cat:"Category",who:"Paid by",note:"Note",date:"Date",cats:{fuel:"Fuel",camp:"Campsite",food:"Food",fun:"Activities",toll:"Tolls",other:"Other"},even:"You're even.",owes:"{b} owes {a} {x}",noExp:"No expenses yet – the first tank of diesel is coming.",paidTotal:"paid",bucket:"Bucket list",newEntry:"New entry",whatToday:"What happened today?",photo:"Photo",post:"Post",noEntries:"Empty so far. The first entry belongs to day 1.",story:"Story card",storySub:"A card in Instagram story format with the stop, its stamp, your route and – if you like – a photo from the journal.",make:"Make story card",download:"Save",share:"Share",holdSave:"Long-press the image to save it.",withPhoto:"Photo",none:"none",warmth:"Warmth curve",warmthSub:"February average at each stop, day and night. From Lyon on, nights are frosty.",tips:"On the road in winter",stops:"Stop",settings:"Settings",names:"Name",consumption:"Consumption (l/100 km)",prices:"Diesel prices (€/l)",pricesNote:"As of late Nov 2026 (fuel-prices.eu). Germany estimated after the tax cut ends.",startD:"Departure",targetD:"Arrive in Gdańsk by",budget:"Total budget (€)",exports:"Export",ics:"Calendar (.ics)",json:"Backup (.json)",live:"Synced",offline:"Offline – will sync later",local:"This device only",conn:"Connecting …",localBanner:"No shared storage right now: changes stay on this device.",empty:"No plan saved yet.",loadSeed:"Load suggested route",readonly:"You can only view this plan.",wait:"One moment – connecting to your plan …",name:"Name",pos:"Coordinates or Google Maps link",posPh:"e.g. 36.01, -5.60 or a Maps link",kind:"Type",legKm:"km from previous stop",legH:"Driving time (h)",auto:"empty = automatic",campName:"Campsite name",campPrice:"Price/night (€)",campUrl:"Website (https://…)",campOpen:"Opening",campNote:"Campsite note",songF:"Song for the drive (artist – title)",newStop:"New stop",saved:"Saved",deleted:"Deleted",photoFail:"Photo upload failed.",dlFail:"Couldn't save – long-press the image.",wk:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],mo:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],storyDay:"Day {n} of {t}",storyKm:"{k} km on the road",storyNext:"next: {x}",distNote:"Kilometres are road estimates; Google Maps shows the exact route.",longNote:"Longest driving day",avg:"Avg per driving day",
+ cdN:"{n} days to go",cd1:"we leave tomorrow!",cd0:"we leave today!",cdSub:"Leaving Faro {d} · {t} days · {k} km to Gdańsk",dayOf:"Day {n} of {t}",doneTrip:"We made it!",doneSub:"{k} km, {s} stamps and far too many photos.",firstNight:"First night",tonight:"Tonight",nextLeg:"Next leg",noNext:"That was the last leg.",chal:"Photo challenge",chalDone:"Done",tomorrow:"Tomorrow",song:"Song for the drive",spotify:"Find on Spotify",stampIt:"Stamp it",stamped:"Stamped",passT:"Stamp passport",passSub:"{n} of {t} stamps",passLead:"Every stop gets a stamp – tap it when you arrive.",unstamp:"Remove the stamp?",letters:"Open-when letters",lettersSub:"Little letters that can only be opened on a certain day or at a certain place.",write:"Write a letter",openWhen:"Open when …",openWhenPh:"… we arrive in Cádiz",forW:"For",fromW:"From",unlockStop:"Open on arrival in",unlockDate:"or from date",seal:"Seal it",sealed:"sealed until {d}",openNow:"Open now",waiting:"waiting for {n}",noLetters:"No letters yet. Write the first one!",opened:"opened",close:"Close",lettersReady:"{n} letter(s) ready to open",lettersSealed:"{n} sealed letter(s) waiting",who:"Who uses this device?",me:"I am",install:"Install as app",installTxt:"iPhone: in Safari tap Share → “Add to Home Screen”. Android & laptop: browser menu → “Install app”.",login:"Sign in",signup:"Create account",email:"Email",password:"Password",loginSub:"Once per device – you stay signed in afterwards, even offline.",noSync:"Continue without sync (this device only)",logout:"Sign out",denied:"No access: this email isn't allowed in the Firestore rules.",account:"Account & sync",signedAs:"Signed in as {e}",before:"Before we leave",passProgress:"Stamps",bucketProgress:"Bucket list",allChal:"All challenges",unlockMissing:"Pick a stop or a date.",dlNo:"Saving isn't possible here."}};
+const CHAL=[
+{de:"Füße aus der Schiebetür, Meer im Hintergrund",pl:"Stopy z drzwi przesuwnych, morze w tle",en:"Feet out of the sliding door, sea behind"},
+{de:"Erster Kaffee im Van – Dampf im Gegenlicht",pl:"Pierwsza kawa w vanie – para pod światło",en:"First coffee in the van – steam against the light"},
+{de:"Boards auf dem Dach im Sonnenuntergang",pl:"Deski na dachu o zachodzie słońca",en:"Boards on the roof at sunset"},
+{de:"Reel: eine Sekunde pro Stunde des Tages",pl:"Rolka: jedna sekunda na każdą godzinę dnia",en:"Reel: one second for every hour of the day"},
+{de:"Spiegelselfie im Seitenspiegel",pl:"Selfie w bocznym lusterku",en:"Selfie in the wing mirror"},
+{de:"Frühstück von oben, mit Karte daneben",pl:"Śniadanie z góry, obok mapa",en:"Breakfast from above, map next to it"},
+{de:"Polaroid-Pose vor einer bunten Tür",pl:"Poza jak z polaroidu przed kolorowymi drzwiami",en:"Polaroid pose in front of a colourful door"},
+{de:"Silhouette mit Board im Gegenlicht",pl:"Sylwetka z deską pod światło",en:"Silhouette with a board against the light"},
+{de:"Neopren an der Wäscheleine, Van im Hintergrund",pl:"Pianka na sznurku, van w tle",en:"Wetsuit on the line, van in the background"},
+{de:"Das Ortsschild – ihr beide davor",pl:"Tablica z nazwą miejscowości – wy przed nią",en:"The town sign – both of you in front"},
+{de:"Zeitraffer durch die Windschutzscheibe",pl:"Timelapse przez przednią szybę",en:"Timelapse through the windscreen"},
+{de:"Sterne aus dem offenen Heck",pl:"Gwiazdy z otwartego tyłu vana",en:"Stars from the open back doors"},
+{de:"Hände + lokales Essen, ganz nah",pl:"Dłonie i lokalne jedzenie, z bliska",en:"Hands + local food, up close"},
+{de:"Reel: Van-Tour in 15 Sekunden",pl:"Rolka: van tour w 15 sekund",en:"Reel: van tour in 15 seconds"},
+{de:"Porträt in der goldenen Stunde",pl:"Portret w złotej godzinie",en:"Portrait in golden hour"},
+{de:"Valentinstag: ein Foto nur von euren Händen",pl:"Walentynki: zdjęcie tylko waszych dłoni",en:"Valentine's: a photo of just your hands"},
+{de:"Die Karte mit eurer Route bis heute",pl:"Mapa z waszą trasą do dziś",en:"The map with your route so far"},
+{de:"Gemütliches Van-Bett mit Lichterkette",pl:"Przytulne łóżko w vanie z lampkami",en:"Cosy van bed with fairy lights"},
+{de:"Ein Foto, das nach Zuhause aussieht",pl:"Zdjęcie, które wygląda jak dom",en:"A photo that feels like home"},
+{de:"Der letzte Blick zurück auf den Van",pl:"Ostatnie spojrzenie na vana",en:"One last look back at the van"}];
+const TIPS=[
+{h:{de:"Heizen ohne Standheizung",pl:"Ogrzewanie bez webasto",en:"Heating without a parking heater"},t:{de:"Kleiner Keramik-Heizlüfter (max. ~1000 W – viele Plätze geben nur 6–10 A) am Campingplatz-Strom, dazu Schlafsäcke mit Komfort ≤ 0 °C. Niemals mit Gas oder Kocher im geschlossenen Van heizen.",pl:"Mały termowentylator ceramiczny (maks. ok. 1000 W – wiele kempingów daje tylko 6–10 A) na prąd z kempingu, do tego śpiwory o komforcie ≤ 0 °C. Nigdy nie ogrzewajcie zamkniętego vana gazem ani kuchenką.",en:"A small ceramic fan heater (max ~1000 W – many sites only give 6–10 A) on hook-up power, plus sleeping bags rated comfort ≤ 0 °C. Never heat a closed van with gas or a stove."}},
+{h:{de:"Winterreifen",pl:"Opony zimowe",en:"Winter tyres"},t:{de:"M+S- oder Alpine-Symbol: in Deutschland bei Glätte Pflicht, in Frankreichs Bergdepartements vom 1.11. bis 31.3. vorgeschrieben (sonst Schneeketten an Bord).",pl:"Symbol M+S lub płatka śniegu: w Niemczech obowiązkowe przy ślizgawicy, we francuskich departamentach górskich od 1.11 do 31.03 (albo łańcuchy w aucie).",en:"M+S or alpine symbol: mandatory in Germany in wintry conditions, required in France's mountain départements from 1 Nov to 31 Mar (or carry chains)."}},
+{h:{de:"Crit'Air-Plakette",pl:"Naklejka Crit'Air",en:"Crit'Air sticker"},t:{de:"Für Umweltzonen in Frankreich (z. B. Lyon). Nur auf der offiziellen Seite certificat-air.gouv.fr bestellen (wenige Euro) – die Lieferung dauert, also vor Februar.",pl:"Do stref ekologicznych we Francji (np. Lyon). Zamawiajcie tylko na oficjalnej stronie certificat-air.gouv.fr (kilka euro) – dostawa trwa, więc przed lutym.",en:"For French low-emission zones (e.g. Lyon). Order only from the official certificat-air.gouv.fr (a few euros) – delivery takes a while, so before February."}},
+{h:{de:"Billig tanken",pl:"Tanie tankowanie",en:"Cheap fuel"},t:{de:"Spanien und Polen sind am günstigsten. Vor der französischen Grenze volltanken, in Frankreich und Deutschland nur so viel wie nötig.",pl:"Najtaniej w Hiszpanii i Polsce. Przed granicą francuską do pełna, we Francji i w Niemczech tylko tyle, ile trzeba.",en:"Spain and Poland are cheapest. Fill up before the French border; in France and Germany only buy what you need."}},
+{h:{de:"Maut",pl:"Opłaty drogowe",en:"Tolls"},t:{de:"Spanien: AP-7 am Mittelmeer heute größtenteils gratis. Frankreich: Autobahnen kosten (Van über 2 m Höhe = Klasse 2). Deutschland und polnische S-Straßen: gratis.",pl:"Hiszpania: AP-7 nad Morzem Śródziemnym dziś w większości za darmo. Francja: autostrady płatne (van powyżej 2 m = klasa 2). Niemcy i polskie drogi S: bez opłat.",en:"Spain: the Mediterranean AP-7 is now mostly free. France: motorways cost (a van over 2 m tall = class 2). Germany and Polish S-roads: free."}},
+{h:{de:"Schnee",pl:"Śnieg",en:"Snow"},t:{de:"Nördlich von Lyon lässt sich Schnee im Februar nie ganz ausschließen. Die Route bleibt in Tälern und im Flachland – trotzdem jeden Abend die Vorhersage für die nächste Etappe checken.",pl:"Na północ od Lyonu śniegu w lutym nie da się całkiem wykluczyć. Trasa trzyma się dolin i nizin – mimo to co wieczór sprawdzajcie prognozę na kolejny etap.",en:"North of Lyon, snow in February can never be ruled out. The route sticks to valleys and lowlands – still, check the forecast for the next leg every evening."}}];
+
+/* ================= helpers ================= */
+const SEED=JSON.parse(document.getElementById('seed').textContent);
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let lang=LS.get('rt-lang')||((navigator.language||'').startsWith('pl')?'pl':'de');if(!L[lang])lang='de';
+const T=()=>L[lang];
+const tx=v=>v==null?'':typeof v==='string'?v:(v[lang]||v.de||v.en||'');
+const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]??'');
+const nf=(n,d=0)=>new Intl.NumberFormat(lang==='en'?'en-GB':lang,{maximumFractionDigits:d,minimumFractionDigits:d}).format(n);
+const eur=n=>nf(n,0)+' €';
+const clone=o=>JSON.parse(JSON.stringify(o??null));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const diffD=(a,b)=>Math.round((pd(ds(b))-pd(ds(a)))/864e5);
+const fd=d=>{const t=T();return lang==='en'?`${t.wk[d.getDay()]} ${d.getDate()} ${t.mo[d.getMonth()]}`:lang==='pl'?`${t.wk[d.getDay()]} ${d.getDate()}.${String(d.getMonth()+1).padStart(2,'0')}`:`${t.wk[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.`};
+const fdS=d=>`${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getFullYear()).slice(2)}`;
+const todayS=ds(new Date());
+const hm=h=>{const m=Math.round(h*60);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' h'};
+const isNum=v=>v!==''&&v!=null&&!isNaN(+v);
+const spot=q=>'https://open.spotify.com/search/'+encodeURIComponent(q);
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)}
+const ICON={surf:"M2 15c3 0 3-3 6-3s3 3 6 3 3-3 6-3M2 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3",wind:"M12 3v15M12 4l7 12h-7M5 20h14",city:"M3 21V10l5-3v14M8 21V5l6-2v18M14 21V9l7 2v10",nature:"M2 19c4-6 8-6 12 0M10 19c3-4 6-4 12 0M17 8a2.5 2.5 0 1 0 0 .1",transit:"M8 3L4 21M16 3l4 18M12 5v3M12 11v3M12 17v3",family:"M3 11l9-7 9 7M5 10v10h14V10M12 17s-3-2-3-3.6a1.5 1.5 0 0 1 3-.6 1.5 1.5 0 0 1 3 .6C15 15 12 17 12 17z",start:"M5 21V4M5 4h11l-2 4 2 4H5",goal:"M5 21V4M5 4h11l-2 4 2 4H5",end:"M5 21V4M5 4h11l-2 4 2 4H5"};
+const INKS=['#2e5a5e','#c65d3b','#4f6fa0','#8a5a8f','#3f7a5a','#b0612f','#6b4f3a'];
+
+/* ================= state ================= */
+const COLS=['stops','expenses','journal','bucket','letters','stamps','challenges','forecast'];
+const S={stops:clone(SEED.stops),settings:clone(SEED.settings),expenses:[],journal:[],bucket:clone(SEED.bucket),letters:[],stamps:[],challenges:[],forecast:[]};
+let mode='connecting',fresh=false,readOnly=false,DB={},assets=null,dl=null,usr=null,myId=LS.get('rt-dev')||('d'+uid()),myEmail='',fbFail='';
+LS.set('rt-dev',myId);
+let me=LS.get('rt-me');me=me==null?null:+me;
+let view='today',sel=null,editing=false,addMode=false,pendingNew=null,confirmDel=false,openLetter=null,installEvt=null;
+const sorted=()=>[...S.stops].sort((a,b)=>(a.order??0)-(b.order??0));
+const set=()=>Object.assign(clone(SEED.settings),S.settings||{});
+const names=()=>{const n=set().names||[];return [n[0]||'A',n[1]||'B']};
+const byId=(col,id)=>S[col].find(x=>x.id===id);
+function canEdit(){if(mode==='connecting'){toast(T().wait);return false}if(readOnly){toast(T().readonly);return false}return true}
+function localPut(col,id,data){if(col==='meta'){S.settings=clone(data);return}const a=S[col];const i=a.findIndex(x=>x.id===id);const v={...clone(data),id};if(i<0)a.push(v);else a[i]=v}
+function localDel(col,id){if(col==='meta')return;S[col]=S[col].filter(x=>x.id!==id)}
+function saveLocal(){if(mode!=='local')return;const o={};COLS.forEach(c=>o[c]=S[c]);o.settings=S.settings;LS.set('rt2-local',JSON.stringify(o))}
+function onWriteErr(e){const c=e&&e.code;if(c==='invalid_argument'||c==='permission-denied'){readOnly=true;toast(c==='permission-denied'?T().denied:T().readonly)}else if(e)toast('⚠ '+(e.message||c||''))}
+function put(col,id,data){const body=clone(data);delete body.id;localPut(col,id,body);saveLocal();render();if(mode==='local'||!DB.set)return Promise.resolve();return DB.set(col,id,body).catch(onWriteErr)}
+function del(col,id){localDel(col,id);saveLocal();render();if(mode==='local'||!DB.del)return;DB.del(col,id).catch(onWriteErr)}
+
+/* ================= calc ================= */
+const R=Math.PI/180;
+const hav=(a,b)=>{const dLa=(b.lat-a.lat)*R,dLo=(b.lng-a.lng)*R;const h=Math.sin(dLa/2)**2+Math.cos(a.lat*R)*Math.cos(b.lat*R)*Math.sin(dLo/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const priceOf=c=>{const p=set().prices||{};return +(p[c]??p.XX??2)};
+function calc(){const st=sorted(),cfg=set(),start=pd(cfg.start);let off=0;
+  const rows=st.map((s,i)=>{const prev=st[i-1];let lk=0,lh=0,est=false;
+    if(prev){if(isNum(s.legKm))lk=+s.legKm;else{lk=Math.round(hav(prev,s)*1.3);est=true}lh=isNum(s.legH)?+s.legH:lk/78}
+    const arr=addD(start,off);off+=(+s.nights||0);const dep=addD(start,off);
+    const pr=prev?(priceOf(prev.country)+priceOf(s.country))/2:0;const l=lk*(+cfg.cons||8)/100;
+    return {s,i,arr,dep,lk,lh,est,l,fe:l*pr,toll:+s.toll||0,cc:(s.camp&&+s.camp.price||0)*(+s.nights||0),home:s.kind==='end'}});
+  const gi=rows.findIndex(r=>r.s.kind==='goal');const upto=gi<0?rows:rows.slice(0,gi+1);const sum=(a,k)=>a.reduce((x,r)=>x+r[k],0);
+  const tot={km:sum(upto,'lk'),fuelL:sum(upto,'l'),fuelE:sum(upto,'fe'),toll:sum(upto,'toll'),camp:sum(upto,'cc'),nights:upto.reduce((x,r)=>x+(+r.s.nights||0),0)-(gi<0?0:(+rows[gi].s.nights||0))};
+  const all={km:sum(rows,'lk'),fuelE:sum(rows,'fe')};const goal=gi<0?null:rows[gi];const days=goal?diffD(start,goal.arr)+1:Math.max(1,diffD(start,addD(start,off))+1);
+  return {rows,tot,all,goal,days,start,cfg}}
+function todayIdx(c){const t=pd(todayS);let idx=-1;c.rows.forEach((r,i)=>{if(r.arr<=t&&(r.dep>t||(i===c.rows.length-1&&+r.arr===+t)))idx=i});return idx}
+function phase(c){const t=pd(todayS);if(t<c.start)return 'before';const end=c.goal?c.goal.dep:c.rows.length?c.rows[c.rows.length-1].dep:c.start;if(t>end)return 'after';return 'during'}
+const TZ={PT:0,ES:60,FR:60,DE:60,PL:60};
+function sunset(lat,lng,d){const n=Math.round((d-new Date(d.getFullYear(),0,0))/864e5);const g=2*Math.PI/365*(n-1);const eqt=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));const dec=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);const c=Math.cos(90.833*R)/(Math.cos(lat*R)*Math.cos(dec))-Math.tan(lat*R)*Math.tan(dec);if(c<-1||c>1)return null;return 720-4*(lng-Math.acos(c)/R)-eqt}
+const clock=m=>{m=((Math.round(m)%1440)+1440)%1440;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+function sunTxt(s,d){const ss=sunset(s.lat,s.lng,d);if(ss==null)return '';const tz=TZ[s.country]??60;return {set:clock(ss+tz),gold:clock(ss+tz-60)}}
+function letterDate(l){const c=calc();if(l.stopId){const r=c.rows.find(x=>x.s.id===l.stopId);if(r)return r.arr}return l.date?pd(l.date):null}
+const stamped=id=>S.stamps.some(x=>x.id===id);
+const chalOf=n=>CHAL[(Math.max(1,n)-1)%CHAL.length];
+
+/* ================= map ================= */
+const P=(lng,lat)=>[lng,-Math.log(Math.tan(Math.PI/4+lat*R/2))/R];
+const svg=$('#map');let vb={x:-12,y:-70,w:34,h:36},landPaths=[];
+svg.innerHTML=`<rect x="-200" y="-200" width="400" height="400" style="fill:var(--water)"/><g id="gland"></g><g id="ggrat"></g><g id="gdyn"></g>`;
+(function(){let d='';for(let lo=-20;lo<=30;lo+=5){const a=P(lo,30),b=P(lo,62);d+=`M${lo} ${a[1]}L${lo} ${b[1]}`}for(let la=30;la<=62;la+=5){const y=P(0,la)[1];d+=`M-20 ${y}L30 ${y}`}$('#ggrat').innerHTML=`<path class="grat" d="${d}"/>`})();
+function applyVB(){svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)}
+function setVB(){const r=svg.getBoundingClientRect();if(r.width&&r.height){const ar=r.width/r.height;if(vb.w/vb.h>ar){const h=vb.w/ar;vb.y-=(h-vb.h)/2;vb.h=h}else{const w=vb.h*ar;vb.x-=(w-vb.w)/2;vb.w=w}}applyVB();drawDyn()}
+function fit(){const pts=sorted().map(s=>P(s.lng,s.lat));if(!pts.length)return;const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const pw=Math.max(x1-x0,1.2),ph=Math.max(y1-y0,1.2);vb={x:x0-pw*.12,y:y0-ph*.12,w:pw*1.24,h:ph*1.24};setVB()}
+function geoD(g){const polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];let d='';for(const poly of polys)for(const ring of poly){let f=true;for(const [lo,la] of ring){if(lo<-30||lo>45||la<25||la>72)continue;const p=P(lo,la);d+=(f?'M':'L')+p[0].toFixed(3)+' '+p[1].toFixed(3);f=false}if(!f)d+='Z'}return d}
+function fallbackLand(){const F=[[[-5.35,36.14],[-4.4,36.7],[-2.4,36.8],[-2.2,36.72],[-1,37.6],[-0.5,38.3],[0.2,38.73],[-0.33,39.45],[0,40],[0.85,40.7],[1.25,41.1],[2.2,41.4],[3.3,42.3],[3.05,42.7],[3.05,42.9],[3.7,43.4],[4.6,43.4],[5.4,43.3],[5.9,43.1],[7.3,43.7],[8.9,44.4],[9.8,44.1],[10.3,43.5],[12.2,41.8],[14.2,40.8],[15.6,40],[15.65,38],[16.6,38.4],[17.2,40.5],[17.9,40.6],[18.5,40.1],[16.9,41.1],[16.1,41.9],[13.5,43.6],[12.6,44.1],[12.3,45.4],[13.7,45.7],[14.4,45.3],[15.9,43.5],[18.1,42.6],[19.4,41.8],[20,39.7],[25,38],[32,40],[32,60],[30.2,59.9],[24.7,59.4],[23.4,59],[21,57],[21.1,55.7],[20,54.9],[18.65,54.4],[18.8,54.6],[17.6,54.77],[15.6,54.2],[14.25,53.92],[13.4,54.6],[12.1,54.2],[11.5,54],[10.9,54],[10.15,54.4],[10.6,55],[10.3,56.2],[10.6,57.7],[8.2,56.5],[8.4,55.5],[8.3,54.9],[8.7,53.9],[8.1,53.5],[7.2,53.35],[6.5,53.45],[4.75,52.95],[4.25,52.1],[4,51.9],[3.4,51.4],[2.9,51.2],[1.85,50.95],[1.6,50.2],[0.1,49.5],[-1.6,49.65],[-2,48.65],[-4.75,48.4],[-4.3,47.8],[-3.4,47.7],[-2.2,47.3],[-1.15,46.15],[-1.05,45.6],[-1.25,44.65],[-1.55,43.48],[-2,43.3],[-3.8,43.45],[-5.65,43.55],[-7.7,43.75],[-8.4,43.37],[-9.3,42.9],[-8.75,42.2],[-8.65,41.15],[-8.75,40.6],[-9.4,39.35],[-9.5,38.78],[-8.9,38.48],[-8.87,37.95],[-9,37.02],[-7.93,36.99],[-7.4,37.18],[-6.95,37.2],[-6.4,36.8],[-6.3,36.53],[-6.03,36.18],[-5.6,36]],[[12.85,55.4],[14.3,55.5],[16.4,56.6],[16.5,57.9],[18.8,59.4],[17.5,62],[13,63],[11.2,59.1],[11.9,57.7]],[[-5.7,50.05],[1.4,51.2],[1.75,52.6],[0.3,53.5],[-1.6,55.6],[-2,57.6],[-3,58.6],[-5,58.6],[-5.7,56.5],[-4.9,55],[-3,54],[-3,53.3],[-4.6,53.3],[-4.5,52.2],[-5.3,51.75],[-4.2,51.55],[-3,51.2]],[[-6,53.3],[-6.2,54.6],[-8.2,55.3],[-10,54.2],[-10.3,52.1],[-8.5,51.6],[-6.4,52.2]],[[-5.9,35.8],[-2.9,35.3],[1,36.5],[8,37],[11,37.1],[10.5,30],[-10,29.5],[-9.8,31],[-6.8,34]]];
+  landPaths=F.map(r=>({id:'x',d:'M'+r.map(([a,b])=>{const p=P(a,b);return p[0].toFixed(3)+' '+p[1].toFixed(3)}).join('L')+'Z'}));$('#gland').innerHTML=landPaths.map(x=>`<path class="land on" d="${x.d}"/>`).join('')}
+async function loadGeo(){const base='https://cdn.jsdelivr.net/npm/@amcharts/amcharts5-geodata@5.1.4/region/world/';
+  const imp=async f=>{for(const u of [base+f,base+f+'/+esm']){try{const m=await import(u);const d=m.default&&m.default.features?m.default:Object.values(m).find(v=>v&&v.features);if(d)return d}catch(e){}}return null};
+  const [eu,af]=await Promise.all([imp('europeHigh.js'),imp('africaLow.js')]);const feats=[...(eu?eu.features:[]),...(af?af.features:[])];if(!feats.length){fallbackLand();return}
+  const on=new Set(['PT','ES','FR','DE','PL']);landPaths=feats.map(f=>({id:(f.properties&&f.properties.id)||f.id,d:geoD(f.geometry)})).filter(x=>x.d);
+  $('#gland').innerHTML=landPaths.map(x=>`<path class="land${on.has(x.id)?' on':''}" d="${x.d}"/>`).join('')}
+function drawDyn(){const st=sorted();if(!st.length){$('#gdyn').innerHTML='';return}
+  const k=vb.w/34,r=Math.max(.16,.5*k),ls=r*1.1;const c=calc(),tIdx=todayIdx(c);const pts=st.map(s=>P(s.lng,s.lat));const gi=st.findIndex(s=>s.kind==='goal');
+  const main=pts.slice(0,gi<0?pts.length:gi+1),home=gi<0?[]:pts.slice(gi);const pl=a=>a.map((p,i)=>(i?'L':'M')+p[0].toFixed(3)+' '+p[1].toFixed(3)).join('');
+  let h=`<path class="rhalo" d="${pl(pts)}"/><path class="rline" d="${pl(main)}"/>${home.length>1?`<path class="rline home" d="${pl(home)}"/>`:''}`;const showAll=vb.w<12;
+  st.forEach((s,i)=>{const [x,y]=pts[i];const isSel=sel===s.id;const lab=showAll||isSel;
+    h+=`<g class="mk k-${esc(s.kind)}${isSel?' sel':''}${tIdx===i?' today':''}" data-id="${esc(s.id)}" style="cursor:pointer"><circle class="o" cx="${x}" cy="${y}" r="${isSel?r*1.35:r}"/><text class="n" x="${x}" y="${y}" font-size="${(isSel?r*1.3:r)*.95}">${i===0?'★':i}</text>${lab?`<text class="l" x="${x+r*1.6}" y="${y+ls*.35}" font-size="${ls}" stroke-width="${ls*.28}">${esc(s.name)}</text>`:''}</g>`});
+  $('#gdyn').innerHTML=h}
+function zoom(f,cx,cy){if(cx==null){cx=vb.x+vb.w/2;cy=vb.y+vb.h/2}const nw=Math.min(60,Math.max(.5,vb.w*f)),s=nw/vb.w;vb={x:cx-(cx-vb.x)*s,y:cy-(cy-vb.y)*s,w:nw,h:vb.h*s};applyVB();drawDyn()}
+const toVB=(cx,cy)=>{const r=svg.getBoundingClientRect();return [vb.x+(cx-r.left)/r.width*vb.w,vb.y+(cy-r.top)/r.height*vb.h]};
+{const ptr=new Map();let st0=null,moved=0,downId=null;const snap=()=>({vb:{...vb},pts:new Map([...ptr].map(([k,v])=>[k,{...v}]))});
+  svg.addEventListener('pointerdown',e=>{const m=e.target.closest&&e.target.closest('.mk');downId=m?m.dataset.id:null;svg.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;st0=snap()});
+  svg.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId)||!st0)return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});const r=svg.getBoundingClientRect();
+    if(ptr.size===1&&st0.pts.size===1){const a=st0.pts.get(e.pointerId);if(!a)return;const dx=e.clientX-a.x,dy=e.clientY-a.y;moved=Math.max(moved,Math.hypot(dx,dy));vb={...st0.vb,x:st0.vb.x-dx/r.width*st0.vb.w,y:st0.vb.y-dy/r.height*st0.vb.h};applyVB()}
+    else if(ptr.size===2){const q0=[...st0.pts.values()];if(q0.length<2){st0=snap();return}moved=99;const [p1,p2]=[...ptr.values()];const d0=Math.hypot(q0[0].x-q0[1].x,q0[0].y-q0[1].y),d1=Math.hypot(p1.x-p2.x,p1.y-p2.y);const s=d0/Math.max(d1,1);const mx=(q0[0].x+q0[1].x)/2,my=(q0[0].y+q0[1].y)/2;const cx=st0.vb.x+(mx-r.left)/r.width*st0.vb.w,cy=st0.vb.y+(my-r.top)/r.height*st0.vb.h;const nw=Math.min(60,Math.max(.5,st0.vb.w*s)),k=nw/st0.vb.w;vb={x:cx-(cx-st0.vb.x)*k,y:cy-(cy-st0.vb.y)*k,w:nw,h:st0.vb.h*k};applyVB()}});
+  svg.addEventListener('pointerup',e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);drawDyn();if(moved<6&&ptr.size===0){if(addMode){const [x,y]=toVB(e.clientX,e.clientY);const lat=(2*Math.atan(Math.exp(-y*R))-Math.PI/2)/R;startNew(+lat.toFixed(4),+x.toFixed(4))}else if(downId)select(downId,true)}st0=snap()});
+  svg.addEventListener('pointercancel',e=>ptr.delete(e.pointerId));
+  svg.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=toVB(e.clientX,e.clientY);zoom(e.deltaY>0?1.18:1/1.18,x,y)},{passive:false});
+  $('#zin').onclick=()=>zoom(1/1.4);$('#zout').onclick=()=>zoom(1.4);$('#zfit').onclick=fit;new ResizeObserver(()=>setVB()).observe(svg)}
+$('#addBtn').onclick=()=>{if(!canEdit())return;addMode=!addMode;svg.classList.toggle('adding',addMode);$('#mhint').hidden=!addMode;$('#mhint').textContent=T().addHint;$('#addBtn').textContent=addMode?T().cancel:T().add};
+
+/* ================= stop actions ================= */
+function select(id,open){sel=id;editing=false;confirmDel=false;const s=byId('stops',id);if(s){const [x,y]=P(s.lng,s.lat);if(x<vb.x||x>vb.x+vb.w||y<vb.y||y>vb.y+vb.h){vb.x=x-vb.w/2;vb.y=y-vb.h/2;applyVB()}}drawDyn();if(view==='route')renderList();if(open)openStop()}
+function startNew(lat,lng){addMode=false;svg.classList.remove('adding');$('#mhint').hidden=true;$('#addBtn').textContent=T().add;
+  const st=sorted();let best=st.length,bc=Infinity;for(let i=0;i<st.length-1;i++){const c=hav(st[i],{lat,lng})+hav({lat,lng},st[i+1])-hav(st[i],st[i+1]);if(c<bc){bc=c;best=i+1}}
+  const a=st[best-1],b=st[best];const order=a&&b?((a.order||0)+(b.order||0))/2:a?(a.order||0)+10:(b?(b.order||0)-10:10);
+  pendingNew={id:'s'+uid(),order,name:'',country:(a&&a.country)||'ES',lat,lng,nights:1,kind:'nature',todo:[],camp:{name:'',price:0,shower:true,wc:true}};sel=pendingNew.id;editing=true;openStop()}
+function move(id,dir){if(!canEdit())return;const st=sorted();const i=st.findIndex(s=>s.id===id),j=i+dir;if(j<0||j>=st.length)return;const nb=st[j+dir];const o=nb?((nb.order||0)+(st[j].order||0))/2:(st[j].order||0)+(dir<0?-10:10);const s=clone(st[i]);s.order=o;put('stops',s.id,s)}
+
+/* ================= illustration ================= */
+const VAN=`<svg class="van" viewBox="0 0 560 300" role="img" aria-label="Van"><defs><clipPath id="sunc"><circle cx="400" cy="160" r="104"/></clipPath><clipPath id="vb"><path d="M86 122H300q22 0 32 18l26 44q6 10 6 22v20q0 10-10 10H86q-12 0-12-12V134q0-12 12-12z"/></clipPath><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7c35f"/><stop offset=".55" stop-color="#ef8d5e"/><stop offset="1" stop-color="#d9603f"/></linearGradient></defs>
+<g clip-path="url(#sunc)"><rect x="290" y="50" width="230" height="230" fill="url(#sg)"/><g style="fill:light-dark(#f4c6a2,#4a3128)"><rect x="290" y="170" width="230" height="6"/><rect x="290" y="186" width="230" height="8"/><rect x="290" y="204" width="230" height="10"/><rect x="290" y="224" width="230" height="13"/></g></g>
+<path d="M352 92l8-5 8 5M380 76l6-4 6 4" fill="none" stroke="#6b4f3a" stroke-width="2" stroke-linecap="round"/>
+<path d="M0 214c40-8 70 6 110 0s70-10 110-2 80 8 120 0 80-10 120-2 60 6 100 0v90H0z" style="fill:var(--sea)" opacity=".85"/>
+<path d="M0 230c50-6 80 6 130 0s90-8 130 0 90 6 130-2 100-6 170 2" fill="none" style="stroke:light-dark(#e8f1ee,#a7d2cc)" stroke-width="2.5" opacity=".7"/>
+<path d="M0 254c30-10 120-12 200-4s210 10 360-6v56H0z" style="fill:light-dark(#ecd7b4,#5a4636)"/>
+<ellipse cx="220" cy="262" rx="150" ry="9" fill="#3a2c24" opacity=".18"/>
+<rect x="96" y="104" width="214" height="13" rx="6.5" fill="#4f8f92" transform="rotate(-1 200 110)"/><rect x="100" y="107" width="206" height="3" rx="1.5" fill="#f3ebdd" opacity=".8" transform="rotate(-1 200 110)"/>
+<rect x="120" y="90" width="150" height="11" rx="5.5" fill="#f3ebdd" stroke="#c65d3b" stroke-width="2"/><path d="M262 95h14" stroke="#c65d3b" stroke-width="3" stroke-linecap="round"/>
+<path d="M110 117v6M290 117v6" stroke="#3a2c24" stroke-width="4" stroke-linecap="round"/>
+<path d="M86 122H300q22 0 32 18l26 44q6 10 6 22v20q0 10-10 10H86q-12 0-12-12V134q0-12 12-12z" fill="#f3ebdd" stroke="#3a2c24" stroke-width="3"/>
+<g clip-path="url(#vb)"><rect x="60" y="188" width="320" height="60" fill="#c65d3b"/><rect x="60" y="182" width="320" height="6" fill="#e7ad48"/></g>
+<rect x="96" y="138" width="66" height="34" rx="7" fill="#9ccbc8" stroke="#3a2c24" stroke-width="2.5"/><rect x="172" y="138" width="66" height="34" rx="7" fill="#9ccbc8" stroke="#3a2c24" stroke-width="2.5"/>
+<path d="M250 138h44q10 0 15 9l18 29h-77z" fill="#9ccbc8" stroke="#3a2c24" stroke-width="2.5"/><path d="M104 146l18-6M180 146l18-6" stroke="#fff" stroke-width="3" opacity=".6" stroke-linecap="round"/>
+<path d="M248 138v98" stroke="#3a2c24" stroke-width="2"/><rect x="232" y="196" width="10" height="4" rx="2" fill="#3a2c24"/>
+<circle cx="352" cy="204" r="7" fill="#f7c35f" stroke="#3a2c24" stroke-width="2"/><rect x="340" y="222" width="28" height="8" rx="4" fill="#3a2c24"/>
+<g><circle cx="132" cy="238" r="24" fill="#2c221c"/><circle cx="132" cy="238" r="10" fill="#e9dcc6"/><circle cx="300" cy="238" r="24" fill="#2c221c"/><circle cx="300" cy="238" r="10" fill="#e9dcc6"/></g>
+<text x="128" y="212" font-family="Caveat,cursive" font-weight="700" font-size="20" fill="#f3ebdd">Faro → Gdańsk</text></svg>`;
+
+/* ================= stamp ================= */
+function stampSVG(s,i,date,on,fresh){const c=INKS[i%INKS.length];const rot=((i*47)%17)-8;const id='st'+i+String(s.id).replace(/\W/g,'');const nm=String(s.name).toUpperCase();const icon=ICON[s.kind]||ICON.nature;
+  const sub=(s.country||'')+(date?' · '+fdS(date):'');
+  if(i%3!==1){const fs=Math.min(15,152/(nm.length*.66+1));
+    return `<svg class="stamp${on?' on':''}${fresh?' fresh':''}" viewBox="0 0 140 140" style="--ink-c:${c};--rot:${rot}deg;transform:rotate(${rot}deg)" aria-label="${esc(s.name)}"><defs><path id="${id}a" d="M24,70 a46,46 0 1,1 92,0"/><path id="${id}b" d="M30,72 a40,40 0 0,0 80,0"/></defs><g class="ink"><circle class="r1" cx="70" cy="70" r="64"/><circle class="r2" cx="70" cy="70" r="58"/><circle class="r2" cx="70" cy="70" r="30"/><text font-size="${fs}"><textPath href="#${id}a" startOffset="50%" text-anchor="middle">${esc(nm)}</textPath></text><text font-size="11"><textPath href="#${id}b" startOffset="50%" text-anchor="middle">${esc(sub)}</textPath></text><g class="ic" transform="translate(55 55) scale(1.25)"><path d="${icon}"/></g></g></svg>`}
+  const fs=Math.min(17,170/(nm.length*.64+1));
+  return `<svg class="stamp${on?' on':''}${fresh?' fresh':''}" viewBox="0 0 140 140" style="--ink-c:${c};--rot:${rot}deg;transform:rotate(${rot}deg)" aria-label="${esc(s.name)}"><g class="ink"><rect class="r1" x="8" y="22" width="124" height="96" rx="10"/><rect class="r2" x="15" y="29" width="110" height="82" rx="6" stroke-dasharray="3 3"/><g class="ic" transform="translate(58 34)"><path d="${icon}"/></g><text x="70" y="78" font-size="${fs}" text-anchor="middle">${esc(nm)}</text><text x="70" y="100" font-size="11" text-anchor="middle">${esc(sub)}</text></g></svg>`}
+
+/* ================= header & tabs ================= */
+function renderHead(c){const t=T();document.documentElement.lang=lang;
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+  document.querySelectorAll('#tabs a').forEach((a,i)=>{a.querySelector('span').textContent=t.tabs[i];if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  const nm=names().join(' & ');const g=c.goal?c.goal.arr:addD(c.start,c.days-1);$('#sub').textContent=`${nm} · ${c.start.getDate()}.${c.start.getMonth()+1}. – ${g.getDate()}.${g.getMonth()+1}.`;
+  const sy=$('#sync');const off=!navigator.onLine;const ok=(mode==='claude'||mode==='fire')&&fresh&&!off;sy.className='sync '+(ok?'ok':mode==='local'||off?'off':'');
+  sy.querySelector('span').textContent=mode==='local'?t.local:mode==='connecting'?t.conn:off||!fresh?t.offline:t.live;
+  const bn=$('#banner');bn.hidden=!(mode==='local'&&!(window.RT_CONFIG&&window.RT_CONFIG.firebase&&window.RT_CONFIG.firebase.apiKey)&&!window.claude);bn.textContent=t.localBanner;
+  $('#addBtn').textContent=addMode?t.cancel:t.add;
+  $('#legend').innerHTML=['city','surf','wind','nature','family','transit'].map(k=>`<span class="k-${k}">${esc(t.kinds[k])}</span>`).join('');
+  document.documentElement.style.setProperty('--toph',$('#top').offsetHeight+'px')}
+
+/* ================= TODAY ================= */
+function songBlock(s){if(!s||!s.song||!s.song.t)return '';const t=T();return `<a class="song" href="${spot(s.song.t)}" target="_blank" rel="noopener"><span class="disc"></span><span><b>${esc(s.song.t)}</b><small>${esc(tx(s.song.mood))} · ${esc(t.spotify)}</small></span></a>`}
+function renderToday(){const t=T(),c=calc(),ph=phase(c);const rows=c.rows;if(!rows.length){$('#v-today').innerHTML=`<div class="card">${esc(t.empty)}</div>`;return}
+  let cur,next,dayN,heroK,heroH,heroP;
+  if(ph==='before'){const n=diffD(pd(todayS),c.start);heroK=n===0?t.cd0:n===1?t.cd1:fill(t.cdN,{n});heroH=names().join(' & ');heroP=fill(t.cdSub,{d:fd(c.start),t:c.days,k:nf(c.tot.km)});cur=rows[1]||rows[0];next=rows[1];dayN=1}
+  else if(ph==='after'){heroK=t.doneTrip;heroH=c.goal?c.goal.s.name:rows[rows.length-1].s.name;heroP=fill(t.doneSub,{k:nf(c.tot.km),s:S.stamps.length});cur=null;next=null;dayN=c.days}
+  else{const ti=todayIdx(c);const r=rows[Math.max(0,ti)];dayN=diffD(c.start,pd(todayS))+1;heroK=fill(t.dayOf,{n:dayN,t:c.days});heroH=r.s.name;cur=r;next=rows[ti+1];
+    const sn=sunTxt(r.s,pd(todayS));heroP=`${t.kinds[r.s.kind]||''}${sn?` · ${t.sunset} ${sn.set}`:''}`}
+  const curR=ph==='during'?cur:(ph==='before'?rows[1]:null);
+  let h=`<div class="hero"><div class="copy"><div class="hand k">${esc(heroK)}</div><h2 class="disp">${esc(heroH)}</h2><p>${esc(heroP)}</p></div><div>${VAN}</div></div>`;
+  if(me==null)h+=`<div class="card whobox"><strong>${esc(t.who)}</strong>${names().map((n,i)=>`<button class="btn alt sm" data-me="${i}">${esc(t.me)} ${esc(n)}</button>`).join('')}</div>`;
+  h+='<div class="tgrid">';
+  if(curR){const s=curR.s,cp=s.camp,sn=sunTxt(s,curR.arr);const isStamped=stamped(s.id);
+    h+=`<article class="postcard"><div class="lbl">${esc(ph==='before'?t.firstNight:t.tonight)} · ${esc(fd(curR.arr))}</div><h3 class="disp">${esc(s.name)}</h3>${cp&&cp.name?`<p style="margin:8px 0 0"><strong>${esc(cp.name)}</strong>${cp.price?` · ${eur(+cp.price)}${esc(t.perNight)}`:''}</p><div class="badges"><span class="chip ${cp.shower?'b-ok':'b-no'}">${cp.shower?'✓ '+esc(t.shower):'✗ '+esc(t.noShower)}</span>${cp.check?`<span class="chip b-no">${esc(t.check)}</span>`:''}</div>`:''}${sn?`<p class="mute" style="margin:6px 0">${esc(t.sunset)} ${sn.set} · ${esc(t.golden)} ${sn.gold}</p>`:''}
+    <div class="acts" style="margin-top:10px"><button class="btn sm" data-open="${esc(s.id)}">${esc(t.edit)} / Info</button>${ph==='during'?`<button class="btn ${isStamped?'alt':'hot'} sm" data-stamp="${esc(s.id)}">${esc(isStamped?t.stamped+' ✓':t.stampIt)}</button>`:''}</div></article>`}
+  const legTo=ph==='before'?rows[1]:next;
+  if(legTo){h+=`<article class="card"><div class="lbl">${esc(t.nextLeg)} · ${esc(fd(legTo.arr))}</div><div class="big">${legTo.est?'~':''}${nf(legTo.lk)} km</div><p class="mute" style="margin:4px 0 12px">${hm(legTo.lh)} · ${esc(t.fuel)} ~${eur(legTo.fe)}${legTo.toll?` · ${esc(t.toll)} ${eur(legTo.toll)}`:''} → <strong style="color:var(--ink)">${esc(legTo.s.name)}</strong></p>${songBlock(legTo.s)}</article>`}
+  else if(ph!=='after')h+=`<article class="card"><div class="lbl">${esc(t.nextLeg)}</div><p>${esc(t.noNext)}</p></article>`;
+  const ch=chalOf(dayN),chd=S.challenges.find(x=>x.id==='d'+dayN);
+  h+=`<article class="postcard nb" style="border-radius:3px"><span class="tape"></span><div class="lbl">${esc(t.chal)} · ${esc(t.day)} ${dayN}</div><div class="chal">${esc(tx(ch))}</div><button class="btn ${chd?'alt':'hot'} sm" data-chal="${dayN}">${chd?'✓ '+esc(t.chalDone):esc(t.chalDone)+'?'}</button><p class="mute" style="font-size:14px;margin:10px 0 0">${esc(t.tomorrow)}: ${esc(tx(chalOf(dayN+1)))}</p></article>`;
+  const lt=lettersFor();const ready=lt.filter(l=>l.ready&&!l.opened&&l.mine!=='from').length,sealedN=lt.filter(l=>!l.ready).length;
+  h+=`<article class="card"><div class="lbl">${esc(t.letters)}</div><p style="font-family:Caveat,cursive;font-size:26px;margin:4px 0 10px;line-height:1.1">${esc(ready?fill(t.lettersReady,{n:ready}):sealedN?fill(t.lettersSealed,{n:sealedN}):t.noLetters)}</p><a class="btn ${ready?'hot':'alt'} sm" href="#diary" style="text-decoration:none;display:inline-flex;align-items:center">${esc(ready?t.openNow:t.write)}</a>
+    <div style="display:flex;gap:18px;margin-top:16px"><div><div class="lbl">${esc(t.passProgress)}</div><strong style="font-size:22px">${S.stamps.length}/${rows.length-1}</strong></div><div><div class="lbl">${esc(t.bucketProgress)}</div><strong style="font-size:22px">${S.bucket.filter(b=>b.done).length}/${S.bucket.length}</strong></div></div></article>`;
+  if(ph==='before'){const s0=rows[0].s;h+=`<article class="card"><div class="lbl">${esc(t.before)}</div>${(s0.todo||[]).map((d,k)=>`<div class="todo${d.done?' done':''}"><input type="checkbox" data-t0="${k}" ${d.done?'checked':''}><span>${esc(tx(d.t))}</span></div>`).join('')}</article>`}
+  h+='</div>';$('#v-today').innerHTML=h;
+  document.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{me=+b.dataset.me;LS.set('rt-me',String(me));render()});
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{sel=b.dataset.open;editing=false;openStop()});
+  document.querySelectorAll('[data-stamp]').forEach(b=>b.onclick=()=>toggleStamp(b.dataset.stamp));
+  document.querySelectorAll('[data-chal]').forEach(b=>b.onclick=()=>{if(!canEdit())return;const id='d'+b.dataset.chal;if(byId('challenges',id))del('challenges',id);else put('challenges',id,{done:true,ts:Date.now(),by:me})});
+  document.querySelectorAll('[data-t0]').forEach(cb=>cb.onchange=()=>{if(!canEdit())return;const s=clone(rows[0].s);s.todo[+cb.dataset.t0].done=cb.checked;put('stops',s.id,s)});
+}
+function toggleStamp(id,force){if(!canEdit())return;if(stamped(id)){if(force!==true&&!confirm2(id))return;del('stamps',id)}else{put('stamps',id,{date:todayS,by:me,ts:Date.now()});freshStamp=id;setTimeout(()=>freshStamp=null,800)}}
+let freshStamp=null,unstampAsk=null;
+function confirm2(id){if(unstampAsk===id){unstampAsk=null;return true}unstampAsk=id;toast(T().unstamp+' ↻');setTimeout(()=>{if(unstampAsk===id)unstampAsk=null},3000);return false}
+
+/* ================= ROUTE list ================= */
+function renderList(){const c=calc(),t=T(),tIdx=todayIdx(c),tday=pd(todayS);
+  if(!c.rows.length){$('#slist').innerHTML=`<div class="card"><p>${esc(t.empty)}</p>${mode!=='connecting'?`<button class="btn hot" id="seedBtn">${esc(t.loadSeed)}</button>`:''}</div>`;const b=$('#seedBtn');if(b)b.onclick=loadSeed;$('#goal').innerHTML='';return}
+  if(c.goal){const tg=pd(c.cfg.target),d=diffD(tg,c.goal.arr);$('#goal').innerHTML=`<div class="goalbox${d>0?' bad':''}"><div><div style="font-size:13px;opacity:.85">${esc(t.arrive)} ${esc(c.goal.s.name)}</div><strong>${esc(fd(c.goal.arr))}</strong></div><div>${esc(d>0?fill(t.late,{n:d,u:t.du[d===1?0:1],d:fd(tg)}):d<0?fill(t.early,{n:-d,u:t.du[d===-1?0:1],d:fd(tg)}):t.onTime)}</div></div>`}
+  let h='';c.rows.forEach((r,i)=>{const s=r.s;
+    if(i>0)h+=`<div class="leg"><span class="nowrap">${r.est?'~':''}${nf(r.lk)} km · ${hm(r.lh)}</span>${r.toll?`<span class="nowrap">· ${esc(t.toll)} ${eur(r.toll)}</span>`:''}<span class="nowrap">· ${esc(t.fuel)} ~${eur(r.fe)}</span>${r.lh>=4&&!r.home?`<span class="tag">${esc(t.longDay)}</span>`:''}${r.home?`<span class="tag t">${esc(t.homeLeg)}</span>`:''}${s.song&&s.song.t?`<a href="${spot(s.song.t)}" target="_blank" rel="noopener">♪ ${esc(s.song.t)}</a>`:''}</div>`;
+    const n=+s.nights||0;const range=n>0?`${fd(r.arr)} – ${fd(r.dep)}`:fd(r.arr);const past=r.dep<tday&&n>0;
+    h+=`<button class="sitem k-${esc(s.kind)}${sel===s.id?' sel':''}${past?' past':''}" data-id="${esc(s.id)}"><span class="num">${i===0?'★':i}</span><span><span class="dt">${esc(range)}${tIdx===i?` · <span class="tag">${esc(t.today)}</span>`:''}</span><span class="h3">${esc(s.name)}</span><span class="meta"><span class="chip kind k-${esc(s.kind)}">${esc(t.kinds[s.kind]||s.kind)}</span>${n?`<span class="nowrap">${n} ${esc(n===1?t.night:t.nights)}</span>`:''}${s.camp&&s.camp.name?`<span>· ${esc(s.camp.name)}</span>`:''}${s.camp&&s.camp.check?'<span class="tag g">!</span>':''}${stamped(s.id)?'<span class="chip b-ok">✓</span>':''}</span></span></button>`});
+  h+=`<p class="mute" style="font-size:13px;margin:14px 4px">${esc(t.distNote)}</p>`;$('#slist').innerHTML=h;
+  document.querySelectorAll('.sitem').forEach(b=>b.onclick=()=>select(b.dataset.id,true))}
+
+/* ================= sheet ================= */
+const sheet=$('#sheet'),scrim=$('#scrim');
+function closeSheet(){sheet.hidden=true;scrim.hidden=true;editing=false;pendingNew=null;confirmDel=false;openLetter=null;drawDyn();if(view==='route')renderList()}
+scrim.onclick=closeSheet;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
+const ext=(u,txt)=>/^https:\/\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(txt)}</a>`:'';
+function weatherBlock(s,arr){const t=T(),cl=s.climate||{};const sn=sunTxt(s,arr);
+  let h=`<div class="card"><div class="lbl">${esc(t.climate)}</div><div class="temps">${cl.hi!=null?`<span><b>${cl.hi}°</b> ${esc(t.day)}</span>`:''}${cl.lo!=null?`<span><b style="color:var(--sea)">${cl.lo}°</b> ${esc(t.nightT)}</span>`:''}${cl.sea!=null?`<span><b style="color:var(--sea)">${cl.sea}°</b> ${esc(t.water)}</span>`:''}</div>${sn?`<div>${esc(t.sunset)} <strong>${sn.set}</strong> · ${esc(t.golden)} ${sn.gold} <span class="mute">(${esc(fd(arr))})</span></div>`:''}`;
+  const fc=byId('forecast',s.id);
+  if(fc&&Array.isArray(fc.days)&&fc.days.length)h+=`<div class="lbl" style="margin-top:12px">${esc(t.forecast)} · ${esc(t.fcUpd)} ${esc(fc.updated||'')}</div><div class="scroll"><table class="fc"><tr><th>${esc(t.date)}</th><th class="r">°C</th><th class="r">km/h</th><th class="r">m</th></tr>${fc.days.slice(0,7).map(d=>`<tr><td>${esc(fd(pd(d.d)))}</td><td class="r">${esc(Math.round(d.tmin))}–${esc(Math.round(d.tmax))}</td><td class="r">${esc(Math.round(d.wind))}</td><td class="r">${d.wave!=null?esc((+d.wave).toFixed(1)):'–'}</td></tr>`).join('')}</table></div>`;
+  else h+=`<p class="mute" style="margin:10px 0 0;font-size:14px">${esc(t.fcNone)}</p>`;
+  const mb=`${Math.abs(s.lat).toFixed(3)}${s.lat>=0?'N':'S'}${Math.abs(s.lng).toFixed(3)}${s.lng>=0?'E':'W'}`;
+  h+=`<div class="links"><a target="_blank" rel="noopener" href="https://www.windy.com/?${s.kind==='surf'?'waves,':''}${s.lat.toFixed(3)},${s.lng.toFixed(3)},10">${esc(t.windy)}</a><a target="_blank" rel="noopener" href="https://www.meteoblue.com/en/weather/week/${mb}">${esc(t.meteo)}</a></div></div>`;return h}
+function openStop(){const t=T(),c=calc();const r=c.rows.find(x=>x.s.id===sel);const s=r?r.s:pendingNew;if(!s){closeSheet();return}sheet.hidden=false;scrim.hidden=false;
+  const i=r?r.i:-1,n=+s.nights||0;const range=r?(n>0?`${fd(r.arr)} – ${fd(r.dep)} · ${n} ${n===1?t.night:t.nights}`:fd(r.arr)):t.newStop;
+  let h=`<div class="shead"><button class="x" id="sx" aria-label="close">×</button><span class="chip kind k-${esc(s.kind)}">${esc(t.kinds[s.kind]||s.kind)}</span><h2 class="disp">${esc(s.name||t.newStop)}</h2><div class="dt hand">${esc(range)}</div></div><div class="sbody">`;
+  if(editing)h+=editForm(s);else{const prev=i>0?c.rows[i-1].s:null;
+    if(r&&prev)h+=`<div class="card"><div class="lbl">${esc(t.leg)} · ${esc(prev.name)} →</div><div style="font-size:20px;font-weight:800">${r.est?'~':''}${nf(r.lk)} km · ${hm(r.lh)}</div><div class="mute">${esc(t.fuel)} ~${nf(r.l)} l ≈ ${eur(r.fe)}${r.toll?` · ${esc(t.toll)} ${eur(r.toll)}`:''}</div>${s.song&&s.song.t?`<div style="margin-top:10px">${songBlock(s)}</div>`:''}<div class="links"><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${prev.lat},${prev.lng}&destination=${s.camp&&s.camp.lat?s.camp.lat+','+s.camp.lng:s.lat+','+s.lng}&travelmode=driving">${esc(t.nav)}</a></div></div>`;
+    if(s.note)h+=`<div class="card">${esc(tx(s.note))}</div>`;
+    if(s.camp&&s.camp.name){const cp=s.camp;h+=`<div class="card"><div class="lbl">${esc(t.camp)}</div><div style="font-size:19px;font-weight:800">${esc(cp.name)}</div><div class="badges">${cp.price?`<span class="chip">${eur(+cp.price)}${esc(t.perNight)}</span>`:''}<span class="chip ${cp.shower?'b-ok':'b-no'}">${cp.shower?'✓ '+esc(t.shower):'✗ '+esc(t.noShower)}</span>${cp.wc?`<span class="chip b-ok">✓ ${esc(t.wc)}</span>`:''}${cp.open?`<span class="chip">${esc(tx(cp.open))}</span>`:''}</div>${cp.check?`<div class="warn">${esc(t.check)}</div>`:''}${cp.note?`<p style="margin:8px 0 0">${esc(tx(cp.note))}</p>`:''}<div class="links">${ext(cp.url,t.web)}<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${cp.lat||s.lat},${cp.lng||s.lng}">${esc(t.navCamp)}</a><a target="_blank" rel="noopener" href="https://park4night.com/en/search?lat=${s.lat}&lng=${s.lng}&z=12">${esc(t.p4n)}</a></div></div>`}
+    else if(r)h+=`<div class="links"><a target="_blank" rel="noopener" href="https://park4night.com/en/search?lat=${s.lat}&lng=${s.lng}&z=12">${esc(t.p4n)}</a></div>`;
+    if(r)h+=weatherBlock(s,r.arr);
+    h+=`<div class="card"><div class="lbl">${esc(t.todo)}</div><div id="todos">${(s.todo||[]).map((d,k)=>`<div class="todo${d.done?' done':''}"><input type="checkbox" data-k="${k}" ${d.done?'checked':''} aria-label="done"><span>${esc(tx(d.t))}</span><button data-rm="${k}" aria-label="remove">×</button></div>`).join('')}</div><form class="addrow" id="tform"><input class="inp" id="tin" placeholder="${esc(t.newTodo)}"><button class="btn sm">+</button></form></div>`;
+    if(s.insta)h+=`<div class="card"><div class="lbl">${esc(t.insta)}</div><div class="hand" style="font-size:24px;line-height:1.15">${esc(tx(s.insta))}</div></div>`;
+    if(s.notes)h+=`<div class="card"><div class="lbl">${esc(t.notes)}</div><div style="white-space:pre-wrap">${esc(s.notes)}</div></div>`;
+    if(r&&i>0)h+=`<div style="display:flex;justify-content:center">${stampSVG(s,i,stamped(s.id)?pd((byId('stamps',s.id)||{}).date||todayS):r.arr,stamped(s.id))}</div>`;
+    h+=`<div class="acts"><button class="btn" id="bEdit">${esc(t.edit)}</button>${i>0?`<button class="btn alt" id="bUp">↑ ${esc(t.earlier)}</button>`:''}${r&&i<c.rows.length-1?`<button class="btn alt" id="bDn">↓ ${esc(t.later)}</button>`:''}<button class="btn alt" id="bDel" style="color:var(--terra)">${esc(confirmDel?t.delQ:t.del)}</button></div>`}
+  h+='</div>';sheet.innerHTML=h;$('#sx').onclick=closeSheet;
+  if(editing){bindEdit(s);return}
+  const upd=f=>{if(!canEdit())return;const x=clone(s);f(x);put('stops',x.id,x);openStop()};
+  sheet.querySelectorAll('#todos input').forEach(cb=>cb.onchange=()=>upd(x=>{x.todo[+cb.dataset.k].done=cb.checked}));
+  sheet.querySelectorAll('#todos button').forEach(b=>b.onclick=()=>upd(x=>{x.todo.splice(+b.dataset.rm,1)}));
+  $('#tform').onsubmit=e=>{e.preventDefault();const v=$('#tin').value.trim();if(v)upd(x=>{x.todo=x.todo||[];x.todo.push({t:v,done:false})})};
+  $('#bEdit').onclick=()=>{if(!canEdit())return;editing=true;openStop()};
+  if($('#bUp'))$('#bUp').onclick=()=>{move(s.id,-1);openStop()};if($('#bDn'))$('#bDn').onclick=()=>{move(s.id,1);openStop()};
+  $('#bDel').onclick=()=>{if(!canEdit())return;if(!confirmDel){confirmDel=true;openStop();return}del('stops',s.id);toast(T().deleted);closeSheet()}}
+function editForm(s){const t=T(),cp=s.camp||{};const ks=Object.keys(t.kinds);const cs=Object.keys(set().prices||{});
+  return `<form id="ef" class="card" style="display:flex;flex-direction:column;gap:12px">
+  <label class="f">${esc(t.name)}<input name="name" required value="${esc(s.name)}"></label>
+  <div class="grid2"><label class="f">${esc(t.nights)}<input name="nights" type="number" min="0" max="30" value="${+s.nights||0}"></label><label class="f">${esc(t.kind)}<select name="kind">${ks.map(k=>`<option value="${k}"${k===s.kind?' selected':''}>${esc(t.kinds[k])}</option>`).join('')}</select></label><label class="f">${esc(t.country)}<select name="country">${cs.map(k=>`<option${k===s.country?' selected':''}>${esc(k)}</option>`).join('')}</select></label></div>
+  <label class="f">${esc(t.pos)}<input name="pos" placeholder="${esc(t.posPh)}" value="${s.lat}, ${s.lng}"></label>
+  <div class="grid2"><label class="f">${esc(t.legKm)}<input name="legKm" type="number" min="0" placeholder="${esc(t.auto)}" value="${isNum(s.legKm)?s.legKm:''}"></label><label class="f">${esc(t.legH)}<input name="legH" type="number" step="0.1" min="0" placeholder="${esc(t.auto)}" value="${isNum(s.legH)?s.legH:''}"></label><label class="f">${esc(t.toll)} (€)<input name="toll" type="number" min="0" value="${+s.toll||0}"></label></div>
+  <label class="f">${esc(t.songF)}<input name="song" value="${esc(s.song&&s.song.t||'')}"></label>
+  <div class="lbl" style="margin-top:6px">${esc(t.camp)}</div>
+  <label class="f">${esc(t.campName)}<input name="cname" value="${esc(cp.name||'')}"></label>
+  <div class="grid2"><label class="f">${esc(t.campPrice)}<input name="cprice" type="number" min="0" value="${+cp.price||0}"></label><label class="f" style="flex-direction:row;align-items:center;gap:8px;min-height:44px"><input type="checkbox" name="cshower" ${cp.shower?'checked':''} style="width:22px;height:22px;min-height:0">${esc(t.shower)}</label><label class="f" style="flex-direction:row;align-items:center;gap:8px;min-height:44px"><input type="checkbox" name="cwc" ${cp.wc?'checked':''} style="width:22px;height:22px;min-height:0">${esc(t.wc)}</label></div>
+  <label class="f">${esc(t.campUrl)}<input name="curl" type="url" value="${esc(cp.url||'')}"></label>
+  <label class="f">${esc(t.campOpen)}<input name="copen" value="${esc(tx(cp.open))}"></label>
+  <label class="f">${esc(t.campNote)}<textarea name="cnote">${esc(tx(cp.note))}</textarea></label>
+  <label class="f">${esc(t.insta)}<textarea name="insta">${esc(tx(s.insta))}</textarea></label>
+  <label class="f">${esc(t.notes)}<textarea name="notes">${esc(s.notes||'')}</textarea></label>
+  <div class="acts"><button class="btn hot">${esc(t.save)}</button><button type="button" class="btn alt" id="ecancel">${esc(t.cancel)}</button></div></form>`}
+function parsePos(v){v=String(v||'');const m=v.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||v.match(/[?&](?:q|query|destination|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/)||v.match(/(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)/);if(!m)return null;const a=+m[1],b=+m[2];if(Math.abs(a)>90||Math.abs(b)>180)return null;return [a,b]}
+function bindEdit(s){const f=$('#ef');$('#ecancel').onclick=()=>{if(pendingNew){closeSheet();return}editing=false;openStop()};
+  f.onsubmit=e=>{e.preventDefault();if(!canEdit())return;const F=new FormData(f);const x=clone(s);const keep=(old,v)=>old&&typeof old==='object'&&tx(old)===v?old:v;
+    x.name=String(F.get('name')).trim()||'?';x.nights=Math.max(0,parseInt(F.get('nights'))||0);x.kind=F.get('kind');x.country=F.get('country');
+    const p=parsePos(F.get('pos'));if(p){x.lat=p[0];x.lng=p[1]}
+    x.legKm=isNum(F.get('legKm'))?+F.get('legKm'):null;x.legH=isNum(F.get('legH'))?+F.get('legH'):null;x.toll=+F.get('toll')||0;
+    const sg=String(F.get('song')).trim();x.song=sg?(s.song&&s.song.t===sg?s.song:{t:sg}):null;
+    const cp=x.camp||{};const nm=String(F.get('cname')).trim();
+    x.camp=nm?{...cp,name:nm,price:+F.get('cprice')||0,shower:!!F.get('cshower'),wc:!!F.get('cwc'),url:String(F.get('curl')).trim(),open:keep(cp.open,String(F.get('copen')).trim()),note:keep(cp.note,String(F.get('cnote')).trim())}:null;
+    x.insta=keep(s.insta,String(F.get('insta')).trim());x.notes=String(F.get('notes'));
+    const isNew=!!pendingNew;pendingNew=null;editing=false;sel=x.id;put('stops',x.id,x);toast(T().saved);openStop();if(isNew)fit()}}
+
+/* ================= PASS ================= */
+function renderPass(){const t=T(),c=calc();const rows=c.rows.slice(1);const n=rows.filter(r=>stamped(r.s.id)).length;
+  $('#v-pass').innerHTML=`<h2 class="sec disp">${esc(t.passT)}</h2><p class="lead"><span class="hand" style="font-size:24px;color:var(--terra)">${esc(fill(t.passSub,{n,t:rows.length}))}</span> · ${esc(t.passLead)}</p>
+  <div class="pass"><div class="sgrid">${rows.map(r=>{const st=byId('stamps',r.s.id);return `<button class="scell" data-st="${esc(r.s.id)}">${stampSVG(r.s,r.i,st?pd(st.date):r.arr,!!st,freshStamp===r.s.id)}<small>${esc(fd(r.arr))}</small></button>`}).join('')}</div></div>`;
+  document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>toggleStamp(b.dataset.st))}
+
+/* ================= LETTERS ================= */
+function lettersFor(){const today=pd(todayS);return S.letters.map(l=>{const d=letterDate(l);return {...l,d,ready:!!d&&d<=today,mine:me!=null&&l.from===me?'from':me!=null&&l.to===me?'to':''}}).sort((a,b)=>(a.d||0)-(b.d||0))}
+function renderLetters(){const t=T(),nm=names(),c=calc();const ls=lettersFor();
+  return `<h2 class="sec disp">${esc(t.letters)}</h2><p class="lead">${esc(t.lettersSub)}</p>
+  <div class="letters">${ls.length?ls.map(l=>{const st=l.opened?t.opened:l.ready?(l.mine==='from'?fill(t.waiting,{n:nm[l.to]||''}):t.openNow):fill(t.sealed,{d:l.d?fd(l.d):'?'});return `<button class="env${l.opened?' open':''}" data-l="${esc(l.id)}"><span class="seal">${esc((nm[l.from]||'?').slice(0,1))}</span><span class="cap"><b>${esc(l.title||t.openWhen)}</b><small>${esc(t.forW)} ${esc(nm[l.to]||'')} · ${esc(st)}</small></span></button>`}).join(''):`<p class="mute">${esc(t.noLetters)}</p>`}</div>
+  <details class="more card" style="margin-top:16px"><summary>${esc(t.write)}</summary><form id="lf" style="display:flex;flex-direction:column;gap:12px;margin-top:12px">
+  <label class="f">${esc(t.openWhen)}<input name="title" required placeholder="${esc(t.openWhenPh)}"></label>
+  <div class="grid2"><label class="f">${esc(t.fromW)}<select name="from">${nm.map((n,i)=>`<option value="${i}"${me===i?' selected':''}>${esc(n)}</option>`).join('')}</select></label><label class="f">${esc(t.forW)}<select name="to">${nm.map((n,i)=>`<option value="${i}"${me!=null&&me!==i?' selected':''}>${esc(n)}</option>`).join('')}</select></label></div>
+  <div class="grid2"><label class="f">${esc(t.unlockStop)}<select name="stop"><option value="">—</option>${c.rows.slice(1).map(r=>`<option value="${esc(r.s.id)}">${esc(r.s.name)} (${esc(fd(r.arr))})</option>`).join('')}</select></label><label class="f">${esc(t.unlockDate)}<input name="date" type="date"></label></div>
+  <label class="f">${esc(T().letters)}<textarea name="body" required style="min-height:160px;font-family:Caveat,cursive;font-size:22px"></textarea></label>
+  <button class="btn hot">${esc(t.seal)}</button></form></details>`}
+function bindLetters(){document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const l=lettersFor().find(x=>x.id===b.dataset.l);if(!l)return;
+    if(l.opened||(l.ready&&l.mine!=='from')){b.classList.add('opening');setTimeout(()=>showLetter(l),l.opened?0:480)}else toast(l.mine==='from'&&l.ready?fill(T().waiting,{n:names()[l.to]}):fill(T().sealed,{d:l.d?fd(l.d):'?'}))});
+  const f=$('#lf');if(f)f.onsubmit=e=>{e.preventDefault();document.activeElement.blur();if(!canEdit())return;const F=new FormData(f);const stop=F.get('stop'),date=F.get('date');if(!stop&&!date){toast(T().unlockMissing);return}
+    put('letters','l'+uid(),{title:String(F.get('title')).trim(),from:+F.get('from'),to:+F.get('to'),stopId:stop||null,date:date||null,body:String(F.get('body')),opened:false,by:myId,ts:Date.now()});toast(T().saved)}}
+function showLetter(l){const t=T();if(!l.opened&&l.mine!=='from'&&canEdit()){const x=clone(byId('letters',l.id));if(x){x.opened=true;x.openedAt=Date.now();put('letters',x.id,x)}}
+  sheet.hidden=false;scrim.hidden=false;sheet.innerHTML=`<div class="shead"><button class="x" id="sx" aria-label="close">×</button><div class="hand" style="font-size:24px;color:var(--terra)">${esc(t.fromW)} ${esc(names()[l.from]||'')} ${esc(t.forW.toLowerCase())} ${esc(names()[l.to]||'')}</div><h2 class="disp">${esc(l.title)}</h2></div><div class="sbody"><div class="paper">${esc(l.body)}</div>${l.by===myId?`<button class="btn alt" id="ldel" style="color:var(--terra)">${esc(t.del)}</button>`:''}</div>`;
+  $('#sx').onclick=closeSheet;const d=$('#ldel');if(d)d.onclick=()=>{del('letters',l.id);closeSheet()}}
+
+/* ================= photos ================= */
+const phCache={};
+async function compress(file,max,q){let src;try{src=await createImageBitmap(file)}catch(e){src=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=URL.createObjectURL(file)})}const w=src.width,h=src.height,s=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}
+async function uploadPhoto(file){const id='p'+uid();
+  if(mode==='claude'&&assets){const r=await assets.upload(file);return 'a:'+r.id}
+  if(mode==='fire'){const data=await compress(file,1280,.72);phCache['f:'+id]=data;DB.set('photos',id,{data,ts:Date.now()}).catch(onWriteErr);return 'f:'+id}
+  const data=await compress(file,900,.66);if(!LS.set('rt2-ph-'+id,data))throw new Error('storage');phCache['l:'+id]=data;return 'l:'+id}
+async function photoURL(ref){if(!ref)return null;if(phCache[ref])return phCache[ref];const [k,id]=ref.includes(':')?ref.split(/:(.+)/):['a',ref];
+  if(k==='a')return phCache[ref]='/_blob/'+encodeURIComponent(id);if(k==='l')return phCache[ref]=LS.get('rt2-ph-'+id);if(k==='f'&&DB.getPhoto){try{const d=await DB.getPhoto(id);if(d)phCache[ref]=d;return d}catch(e){return null}}return null}
+function hydrate(root){(root||document).querySelectorAll('img[data-ph]:not([src])').forEach(async im=>{const u=await photoURL(im.dataset.ph);if(u)im.src=u})}
+
+/* ================= DIARY ================= */
+function stopAt(dateS){const c=calc();const d=pd(dateS);let f=c.rows[0];c.rows.forEach(r=>{if(r.arr<=d)f=r});return f?f.s:null}
+function renderDiary(){const t=T(),c=calc(),nm=names();const bk=[...S.bucket].sort((a,b)=>(a.order||0)-(b.order||0));const ents=[...S.journal].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0));
+  const today=todayS>=c.cfg.start&&todayS<=ds(addD(c.start,c.days+2))?todayS:c.cfg.start;const cur=stopAt(today);const photos=ents.filter(e=>e.photo);const canPhoto=mode==='fire'||mode==='local'||(mode==='claude'&&assets);
+  $('#v-diary').innerHTML=`${renderLetters()}
+  <div class="dgrid" style="margin-top:34px"><div>
+  <h2 class="sec disp">${esc(t.bucket)}</h2><div class="bucket">${bk.map(b=>`<button class="bk${b.done?' done':''}" data-b="${esc(b.id)}"><span class="box">${b.done?'✓':''}</span><span>${esc(tx(b.text))}</span></button>`).join('')}</div>
+  <form class="addrow" id="bf" style="max-width:520px"><input class="inp" id="bin" placeholder="${esc(t.newTodo)}"><button class="btn sm">+</button></form>
+  <h2 class="sec disp" style="margin-top:30px">${esc(t.tabs[3])}</h2>
+  <div class="feed">${ents.length?ents.map((e,i)=>{const s=byId('stops',e.stopId);return `<article class="pol" style="--r:${[-1.6,1.2,-.6,1.9,-1.1][i%5]}deg">${e.photo?`<img class="photo" data-ph="${esc(e.photo.includes(':')?e.photo:'a:'+e.photo)}" alt="" loading="lazy">`:''}<div class="cap">${esc(e.text)}</div><div class="when"><span>${esc(fd(pd(e.date)))}${s?' · '+esc(s.name):''}${e.who!=null&&nm[e.who]?' · '+esc(nm[e.who]):''}</span><button data-j="${esc(e.id)}" aria-label="delete">×</button></div></article>`}).join(''):`<p class="mute">${esc(t.noEntries)}</p>`}</div></div>
+  <div><form class="card" id="jf" style="display:flex;flex-direction:column;gap:12px"><h2 class="disp" style="font-size:30px">${esc(t.newEntry)}</h2>
+  <div class="grid2"><label class="f">${esc(t.date)}<input name="date" type="date" value="${today}"></label><label class="f">${esc(t.stops)}<select name="stop">${sorted().map(s=>`<option value="${esc(s.id)}"${cur&&cur.id===s.id?' selected':''}>${esc(s.name)}</option>`).join('')}</select></label></div>
+  <label class="f">${esc(t.whatToday)}<textarea name="text" required style="font-family:Caveat,cursive;font-size:22px"></textarea></label>
+  ${canPhoto?`<label class="f">${esc(t.photo)}<input name="photo" type="file" accept="image/*"></label>`:''}<button class="btn hot" id="jbtn">${esc(t.post)}</button></form>
+  <div class="card" style="margin-top:18px"><h2 class="disp" style="font-size:30px;margin-bottom:6px">${esc(t.story)}</h2><p class="mute" style="margin-top:0;font-size:15px">${esc(t.storySub)}</p>
+  <div class="grid2"><label class="f">${esc(t.stops)}<select id="sts">${c.rows.slice(1).map(r=>`<option value="${esc(r.s.id)}"${cur&&cur.id===r.s.id?' selected':''}>${esc(r.s.name)}</option>`).join('')}</select></label><label class="f">${esc(t.withPhoto)}<select id="stp"><option value="">${esc(t.none)}</option>${photos.map(e=>`<option value="${esc(e.photo.includes(':')?e.photo:'a:'+e.photo)}">${esc(fd(pd(e.date)))} · ${esc((e.text||'').slice(0,24))}</option>`).join('')}</select></label></div>
+  <button class="btn" id="stb" style="margin-top:12px">${esc(t.make)}</button><div class="storyprev" id="spv"></div></div></div></div>`;
+  bindLetters();hydrate($('#v-diary'));
+  document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{if(!canEdit())return;const x=byId('bucket',b.dataset.b);if(x)put('bucket',x.id,{...x,done:!x.done})});
+  $('#bf').onsubmit=e=>{e.preventDefault();if(!canEdit())return;$('#bin').blur();const v=$('#bin').value.trim();if(!v)return;const mo=Math.max(0,...S.bucket.map(b=>b.order||0))+1;put('bucket','b'+uid(),{text:v,done:false,order:mo})};
+  document.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{if(canEdit())del('journal',b.dataset.j)});
+  $('#jf').onsubmit=async e=>{e.preventDefault();document.activeElement.blur();if(!canEdit())return;const F=new FormData(e.target);$('#jbtn').disabled=true;let photo=null;const file=F.get('photo');
+    if(file&&file.size){try{photo=await uploadPhoto(file)}catch(err){toast(T().photoFail)}}
+    put('journal','j'+uid(),{date:F.get('date')||todayS,stopId:F.get('stop'),text:String(F.get('text')).trim(),photo,who:me,by:myId,ts:Date.now()});toast(T().saved)};
+  $('#stb').onclick=()=>makeStory($('#sts').value,$('#stp').value)}
+
+/* ================= story card ================= */
+async function makeStory(stopId,photoRef){const t=T(),c=calc();const r=c.rows.find(x=>x.s.id===stopId);if(!r)return;const btn=$('#stb');btn.disabled=true;
+  try{await Promise.all(['italic 600 150px Fraunces','700 60px Caveat','700 40px "DM Sans"'].map(f=>document.fonts.load(f)))}catch(e){}
+  const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  const grd=g.createLinearGradient(0,0,0,H);grd.addColorStop(0,'#f7d7b8');grd.addColorStop(.38,'#f3e4cc');grd.addColorStop(1,'#efe5d4');g.fillStyle=grd;g.fillRect(0,0,W,H);
+  g.save();g.beginPath();g.arc(W-170,300,190,0,7);g.clip();const sg=g.createLinearGradient(0,110,0,490);sg.addColorStop(0,'#f7c35f');sg.addColorStop(1,'#d9603f');g.fillStyle=sg;g.fillRect(W-360,100,380,400);g.fillStyle='#f6d5b6';[[330,8],[352,11],[378,14],[408,18],[442,22]].forEach(([y,h])=>g.fillRect(W-360,y,380,h));g.restore();
+  g.fillStyle='#c65d3b';g.font='700 58px Caveat';const dayN=diffD(c.start,r.arr)+1;g.fillText(fill(t.storyDay,{n:dayN,t:c.days})+' · '+fd(r.arr),80,140);
+  let fs=170;g.font=`italic 600 ${fs}px Fraunces`;while(g.measureText(r.s.name).width>W-160&&fs>80){fs-=8;g.font=`italic 600 ${fs}px Fraunces`}g.fillStyle='#3a2c24';g.fillText(r.s.name,80,140+fs*1.05);
+  const kmSo=c.rows.slice(0,r.i+1).reduce((a,x)=>a+x.lk,0);g.font='700 40px "DM Sans"';g.fillStyle='#2e5a5e';g.fillText(fill(t.storyKm,{k:nf(kmSo)}),84,140+fs*1.05+70);
+  let y0=560;const url=photoRef?await photoURL(photoRef):null;
+  if(url){try{const im=new Image();im.crossOrigin='anonymous';im.src=url;await im.decode();g.save();g.translate(W/2,y0+400);g.rotate(-0.04);g.shadowColor='rgba(58,44,36,.28)';g.shadowBlur=40;g.shadowOffsetY=14;g.fillStyle='#fffdf7';g.fillRect(-390,-400,780,880);g.shadowColor='transparent';const s=Math.max(720/im.width,720/im.height);const iw=im.width*s,ih=im.height*s;g.save();g.beginPath();g.rect(-360,-370,720,720);g.clip();g.filter='sepia(.15) saturate(.92) contrast(.96)';g.drawImage(im,-iw/2,-370+(720-ih)/2,iw,ih);g.filter='none';g.restore();g.fillStyle='rgba(231,173,72,.55)';g.save();g.rotate(.06);g.fillRect(-90,-425,180,50);g.restore();g.fillStyle='#3a2c24';g.font='700 52px Caveat';const cap=(S.journal.find(e=>e.photo===photoRef||('a:'+e.photo)===photoRef)||{}).text||'';g.fillText(cap.slice(0,34),-350,425);g.restore();y0+=930}catch(e){}}
+  const box={x:80,y:y0,w:W-160,h:H-y0-260};const st=sorted();const pts=st.map(s=>P(s.lng,s.lat));const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),yA=Math.min(...ys),yB=Math.max(...ys);
+  const sc=Math.min(box.w/((x1-x0)*1.18),box.h/((yB-yA)*1.18));const ox=box.x+(box.w-(x1-x0)*sc)/2-x0*sc,oy=box.y+(box.h-(yB-yA)*sc)/2-yA*sc;
+  g.save();g.beginPath();g.roundRect?g.roundRect(box.x,box.y,box.w,box.h,40):g.rect(box.x,box.y,box.w,box.h);g.clip();g.fillStyle='#b7d3cd';g.fillRect(box.x,box.y,box.w,box.h);
+  if(landPaths.length){g.setTransform(sc,0,0,sc,ox,oy);g.fillStyle='#efdcb8';g.strokeStyle='#d9c29c';g.lineWidth=1.4/sc;landPaths.forEach(p=>{try{const pa=new Path2D(p.d);g.fill(pa);g.stroke(pa)}catch(e){}});g.setTransform(1,0,0,1,0,0)}
+  const PX=p=>[p[0]*sc+ox,p[1]*sc+oy];g.lineCap='round';g.lineJoin='round';const line=(a,col,w,dash)=>{g.setLineDash(dash||[]);g.strokeStyle=col;g.lineWidth=w;g.beginPath();a.forEach((p,i)=>{const [x,y]=PX(p);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()};
+  line(pts,'#fbf6ec',14);line(pts.slice(r.i),'rgba(46,90,94,.4)',7,[16,13]);line(pts.slice(0,r.i+1),'#c65d3b',8,[18,12]);g.setLineDash([]);
+  pts.forEach((p,i)=>{const [x,y]=PX(p);g.beginPath();g.arc(x,y,i===r.i?24:10,0,7);g.fillStyle=i<=r.i?'#c65d3b':'#fbf6ec';g.fill();g.lineWidth=5;g.strokeStyle='#2e5a5e';g.stroke()});g.restore();
+  const cx=W-250,cy=box.y+box.h-170,col=INKS[r.i%INKS.length];g.save();g.translate(cx,cy);g.rotate(-.18);g.globalAlpha=.88;g.strokeStyle=col;g.fillStyle=col;g.lineWidth=7;g.beginPath();g.arc(0,0,130,0,7);g.stroke();g.lineWidth=3;g.beginPath();g.arc(0,0,116,0,7);g.stroke();g.beginPath();g.arc(0,0,62,0,7);g.stroke();
+  const word=r.s.name.toUpperCase();g.font='800 26px "DM Sans"';const ang=Math.min(2.6,word.length*.16);word.split('').forEach((ch,k)=>{const a=-Math.PI/2-ang/2+ang*(k+.5)/word.length;g.save();g.rotate(a+Math.PI/2);g.fillText(ch,-8,-86);g.restore()});
+  g.font='800 22px "DM Sans"';g.textAlign='center';g.fillText((r.s.country||'')+' · '+fdS(r.arr),0,100);g.font='italic 600 64px Fraunces';g.fillText(String(dayN),0,22);g.restore();g.textAlign='left';
+  const nx=c.rows[r.i+1];g.fillStyle='#3a2c24';if(r.s.song&&r.s.song.t){g.font='700 38px "DM Sans"';g.fillText('♪ '+r.s.song.t.slice(0,40),80,H-160)}
+  g.font='700 52px Caveat';g.fillStyle='#c65d3b';g.fillText((nx?fill(t.storyNext,{x:nx.s.name})+' · ':'')+names().join(' & '),80,H-90);
+  const blob=await new Promise(res=>cv.toBlob(res,'image/png'));btn.disabled=false;if(!blob)return;const purl=URL.createObjectURL(blob);const fn='story-'+r.s.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png';
+  const file=new File([blob],fn,{type:'image/png'});const canShare=!window.claude&&navigator.canShare&&navigator.canShare({files:[file]});
+  $('#spv').innerHTML=`<img src="${purl}" alt=""><div class="acts">${canShare?`<button class="btn hot" id="sshare">${esc(t.share)}</button>`:''}<button class="btn" id="sdl">${esc(t.download)}</button></div><span class="mute" style="font-size:14px">${esc(t.holdSave)}</span>`;
+  if(canShare)$('#sshare').onclick=()=>navigator.share({files:[file]}).catch(()=>{});
+  $('#sdl').onclick=()=>saveFile(fn,blob)}
+async function saveFile(fn,data){if(window.claude){if(!dl){toast(T().dlNo);return}try{await dl.save({filename:fn,data})}catch(e){if(e&&e.code!=='declined')toast(T().dlFail)}return}
+  const b=data instanceof Blob?data:new Blob([data]);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+
+/* ================= MONEY ================= */
+function renderMoney(){const c=calc(),t=T(),cfg=c.cfg,nm=names();const planned=c.tot.fuelE+c.tot.toll+c.tot.camp;const spent=S.expenses.reduce((a,x)=>a+(+x.amount||0),0);
+  const bycat={};S.expenses.forEach(x=>bycat[x.cat]=(bycat[x.cat]||0)+(+x.amount||0));const paid=[0,0];S.expenses.forEach(x=>{paid[x.who===1?1:0]+=+x.amount||0});const diff=(paid[0]-paid[1])/2;
+  const byC={};c.rows.forEach((r,i)=>{if(!i||r.home)return;const prev=c.rows[i-1].s;[[prev.country,.5],[r.s.country,.5]].forEach(([cc,f])=>{byC[cc]=byC[cc]||{km:0,l:0,e:0};byC[cc].km+=r.lk*f;byC[cc].l+=r.l*f;byC[cc].e+=r.l*f*priceOf(cc)})});
+  const mx=Math.max(c.tot.fuelE,c.tot.toll,c.tot.camp,1);const driveDays=c.rows.filter((r,i)=>i&&!r.home).length||1;const longest=c.rows.filter(r=>!r.home).reduce((m,r)=>r.lk>m.lk?r:m,{lk:0,s:{name:''}});
+  const brow=(lab,v,col)=>`<div class="brow"><span>${esc(lab)}</span><div class="bar"><i style="width:${(v/mx*100).toFixed(1)}%;--c:${col}"></i></div><span class="num">${eur(v)}</span></div>`;
+  const today=todayS>=cfg.start&&todayS<=ds(addD(c.start,c.days+2))?todayS:cfg.start;
+  $('#v-money').innerHTML=`<div class="bgrid"><div>
+  <div class="card"><div class="lbl">${esc(t.plan)} · ${esc(t.total)}</div><div class="big" style="font-size:clamp(44px,8vw,68px)">${eur(planned)}</div><div class="mute">${eur(planned/Math.max(c.days,1))} ${esc(t.perDay)} · ${esc(t.spent)} <strong style="color:var(--ink)">${eur(spent)}</strong>${cfg.budget?` / ${eur(+cfg.budget)}`:''}</div>
+  ${cfg.budget?`<div class="bar" style="margin-top:10px;height:18px"><i style="width:${Math.min(100,spent/+cfg.budget*100).toFixed(1)}%;--c:${spent>+cfg.budget?'var(--terra)':'var(--sage)'}"></i></div>`:''}
+  <div style="margin-top:14px">${brow(t.fuel,c.tot.fuelE,'var(--terra)')}${brow(t.toll,c.tot.toll,'var(--sun)')}${brow(t.camps,c.tot.camp,'var(--sea)')}</div></div>
+  <div class="card" style="margin-top:18px"><h2 class="disp" style="font-size:30px">${esc(t.fuelCalc)}</h2><p class="mute">${esc(fill(t.fuelNote,{c:nf(+cfg.cons,1)}))}</p>
+  <div class="scroll"><table><tr><th>${esc(t.country)}</th><th class="r">km</th><th class="r">${esc(t.liters)}</th><th class="r">${esc(t.price)}</th><th class="r">€</th></tr>${Object.entries(byC).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="r">${nf(v.km)}</td><td class="r">${nf(v.l)}</td><td class="r">${nf(priceOf(k),2)}</td><td class="r">${eur(v.e)}</td></tr>`).join('')}<tr><th>${esc(t.total)}</th><th class="r">${nf(c.tot.km)}</th><th class="r">${nf(c.tot.fuelL)}</th><th></th><th class="r">${eur(c.tot.fuelE)}</th></tr></table></div>
+  <p class="mute" style="font-size:14px">${esc(t.avg)}: ${nf(c.tot.km/driveDays)} km · ${esc(t.longNote)}: ${esc(longest.s.name)} (${nf(longest.lk)} km) · ${esc(t.homeLeg)}: +${nf(c.all.km-c.tot.km)} km ≈ ${eur(c.all.fuelE-c.tot.fuelE)}</p></div></div><div>
+  <form class="card" id="xf" style="display:flex;flex-direction:column;gap:12px"><h2 class="disp" style="font-size:30px">${esc(t.addExp)}</h2>
+  <div class="grid2"><label class="f">${esc(t.amount)}<input name="amount" type="number" step="0.01" min="0" inputmode="decimal" required></label><label class="f">${esc(t.cat)}<select name="cat">${Object.entries(t.cats).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></label></div>
+  <div class="grid2"><label class="f">${esc(t.who)}<select name="who">${nm.map((n,i)=>`<option value="${i}"${me===i?' selected':''}>${esc(n)}</option>`).join('')}</select></label><label class="f">${esc(t.date)}<input name="date" type="date" value="${today}"></label></div>
+  <label class="f">${esc(t.note)}<input name="note"></label><button class="btn hot">${esc(t.addExp)}</button></form>
+  <div class="card" style="margin-top:18px"><div class="split">${nm.map((n,i)=>`<div><div class="lbl">${esc(n)} ${esc(t.paidTotal)}</div><strong style="font-size:24px">${eur(paid[i])}</strong></div>`).join('')}</div>
+  <p class="hand" style="font-size:26px;margin:12px 0 0;color:var(--terra)">${Math.abs(diff)<0.5?esc(t.even):esc(fill(t.owes,{a:diff>0?nm[0]:nm[1],b:diff>0?nm[1]:nm[0],x:eur(Math.abs(diff))}))}</p>
+  ${Object.keys(bycat).length?`<div style="margin-top:12px">${Object.entries(bycat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="brow"><span>${esc(t.cats[k]||k)}</span><div class="bar"><i style="width:${(v/Math.max(spent,1)*100).toFixed(1)}%"></i></div><span class="num">${eur(v)}</span></div>`).join('')}</div>`:''}
+  <div style="margin-top:10px">${S.expenses.length?[...S.expenses].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0)).map(x=>`<div class="xp"><div><strong>${esc(t.cats[x.cat]||x.cat)}</strong>${x.note?` · ${esc(x.note)}`:''}<div class="mute" style="font-size:13px">${esc(fd(pd(x.date)))} · ${esc(nm[x.who===1?1:0])}</div></div><span class="num" style="font-weight:800">${nf(+x.amount||0,2)} €</span><button class="x" data-x="${esc(x.id)}" aria-label="delete">×</button></div>`).join(''):`<p class="mute">${esc(t.noExp)}</p>`}</div></div></div></div>`;
+  $('#xf').onsubmit=e=>{e.preventDefault();document.activeElement.blur();if(!canEdit())return;const F=new FormData(e.target);put('expenses','x'+uid(),{amount:Math.round(+F.get('amount')*100)/100,cat:F.get('cat'),who:+F.get('who'),date:F.get('date')||todayS,note:String(F.get('note')).trim(),by:myId,ts:Date.now()});toast(T().saved)};
+  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{if(canEdit())del('expenses',b.dataset.x)})}
+
+/* ================= MORE ================= */
+function renderMore(){const t=T(),c=calc(),cfg=set(),pr=cfg.prices||{};const fire=window.RT_CONFIG&&window.RT_CONFIG.firebase&&window.RT_CONFIG.firebase.apiKey;
+  $('#v-more').innerHTML=`<h2 class="sec disp">${esc(t.warmth)}</h2><p class="lead">${esc(t.warmthSub)}</p><div class="card"><div class="fig"><svg id="wsvg"></svg></div></div>
+  <h2 class="sec disp" style="margin-top:30px">${esc(t.tips)}</h2><div class="tips">${TIPS.map(x=>`<div class="card"><h3 class="disp">${esc(tx(x.h))}</h3><div style="font-size:15px">${esc(tx(x.t))}</div></div>`).join('')}</div>
+  <div class="mgrid" style="margin-top:30px"><form class="card" id="sf" style="display:flex;flex-direction:column;gap:12px"><h2 class="disp" style="font-size:30px">${esc(t.settings)}</h2>
+  <div class="grid2"><label class="f">${esc(t.names)} 1<input name="n0" value="${esc((cfg.names||[])[0]||'')}"></label><label class="f">${esc(t.names)} 2<input name="n1" value="${esc((cfg.names||[])[1]||'')}"></label><label class="f">${esc(t.me)} …<select name="me"><option value="">—</option>${names().map((n,i)=>`<option value="${i}"${me===i?' selected':''}>${esc(n)}</option>`).join('')}</select></label></div>
+  <div class="grid2"><label class="f">${esc(t.startD)}<input name="start" type="date" value="${esc(cfg.start)}"></label><label class="f">${esc(t.targetD)}<input name="target" type="date" value="${esc(cfg.target)}"></label></div>
+  <div class="grid2"><label class="f">${esc(t.consumption)}<input name="cons" type="number" step="0.1" min="3" max="25" value="${+cfg.cons}"></label><label class="f">${esc(t.budget)}<input name="budget" type="number" min="0" value="${+cfg.budget||0}"></label></div>
+  <div class="lbl" style="margin-top:6px">${esc(t.prices)}</div><div class="grid2">${Object.keys(pr).map(k=>`<label class="f">${k==='XX'?'…':esc(k)}<input name="p_${esc(k)}" type="number" step="0.01" min="0" value="${+pr[k]}"></label>`).join('')}</div>
+  <p class="mute" style="font-size:13px;margin:0">${esc(t.pricesNote)}</p><button class="btn hot">${esc(t.save)}</button></form>
+  <div><div class="card"><h2 class="disp" style="font-size:30px;margin-bottom:8px">${esc(t.install)}</h2><p style="margin:0 0 10px">${esc(t.installTxt)}</p>${installEvt?`<button class="btn hot" id="inst">${esc(t.install)}</button>`:''}</div>
+  ${fire?`<div class="card" style="margin-top:18px"><h2 class="disp" style="font-size:30px;margin-bottom:8px">${esc(t.account)}</h2><p style="margin:0 0 10px">${myEmail?esc(fill(t.signedAs,{e:myEmail})):esc(t.local)}${fbFail?`<br><span style="color:var(--terra)">${esc(fbFail)}</span>`:''}</p>${myEmail?`<button class="btn alt" id="lout">${esc(t.logout)}</button>`:`<button class="btn" id="lin">${esc(t.login)}</button>`}</div>`:''}
+  <div class="card" style="margin-top:18px"><h2 class="disp" style="font-size:30px;margin-bottom:12px">${esc(t.exports)}</h2><div class="acts"><button class="btn" id="eics">${esc(t.ics)}</button><button class="btn alt" id="ejson">${esc(t.json)}</button></div></div></div></div>`;
+  $('#sf').onsubmit=e=>{e.preventDefault();document.activeElement.blur();if(!canEdit())return;const F=new FormData(e.target);const x=set();x.names=[String(F.get('n0')).trim(),String(F.get('n1')).trim()];x.start=F.get('start')||x.start;x.target=F.get('target')||x.target;x.cons=+F.get('cons')||8;x.budget=+F.get('budget')||0;Object.keys(x.prices).forEach(k=>{const v=F.get('p_'+k);if(isNum(v))x.prices[k]=+v});const m=F.get('me');if(m!==''){me=+m;LS.set('rt-me',m)}put('meta','settings',x);toast(T().saved)};
+  $('#eics').onclick=()=>exportFile('ics');$('#ejson').onclick=()=>exportFile('json');
+  const ib=$('#inst');if(ib)ib.onclick=async()=>{installEvt.prompt();installEvt=null;renderMore()};
+  const lo=$('#lout');if(lo)lo.onclick=()=>DB.logout&&DB.logout();const li=$('#lin');if(li)li.onclick=()=>showLogin();
+  const s=$('#wsvg');const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const rows=c.rows.filter(r=>r.s.climate&&r.s.climate.hi!=null);if(!rows.length)return;
+    const small=W<520,pl=small?30:40,prr=small?14:56,pt=20,pb=small?40:96;const lo=Math.min(...rows.map(r=>r.s.climate.lo))-2,hi=Math.max(...rows.map(r=>r.s.climate.hi))+2;
+    const X=i=>pl+(W-pl-prr)*(rows.length<2?.5:i/(rows.length-1)),Y=v=>pt+(H-pt-pb)*(1-(v-lo)/(hi-lo));let h='';
+    for(let v=Math.ceil(lo/5)*5;v<=hi;v+=5)h+=`<line x1="${pl}" x2="${W-prr}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)" ${v===0?'stroke-width="2"':''}/><text x="${pl-6}" y="${Y(v)+4}" font-size="12" text-anchor="end" style="fill:var(--mute)">${v}°</text>`;
+    const pth=k=>rows.map((r,i)=>(i?'L':'M')+X(i)+' '+Y(r.s.climate[k])).join('');const n=rows.length;
+    h+=`<path d="${pth('hi')} ${rows.map((r,i)=>'L'+X(n-1-i)+' '+Y(rows[n-1-i].s.climate.lo)).join('')}Z" style="fill:var(--peach)" opacity=".25"/><path d="${pth('hi')}" fill="none" style="stroke:var(--terra)" stroke-width="3"/><path d="${pth('lo')}" fill="none" style="stroke:var(--sea)" stroke-width="3"/>`;
+    rows.forEach((r,i)=>{h+=`<circle cx="${X(i)}" cy="${Y(r.s.climate.hi)}" r="4" style="fill:var(--terra)"/><circle cx="${X(i)}" cy="${Y(r.s.climate.lo)}" r="4" style="fill:var(--sea)"/>`;if(!small)h+=`<text transform="translate(${X(i)+4},${H-pb+14}) rotate(40)" font-size="12" style="fill:var(--ink)">${esc(r.s.name.length>14?r.s.name.slice(0,13)+'…':r.s.name)}</text>`});
+    if(small)h+=`<text x="${pl}" y="${H-12}" font-size="12" style="fill:var(--mute)">${esc(rows[0].s.name)} → ${esc(rows[n-1].s.name)}</text>`;
+    h+=`<text x="${W-prr}" y="${pt-4}" text-anchor="end" font-size="12" style="fill:var(--terra)" font-weight="700">${esc(t.day)}</text><text x="${W-prr}" y="${pt+12}" text-anchor="end" font-size="12" style="fill:var(--sea)" font-weight="700">${esc(t.nightT)}</text>`;s.innerHTML=h};
+  if(window._wro)window._wro.disconnect();window._wro=new ResizeObserver(draw);window._wro.observe(s);draw()}
+function exportFile(kind){const c=calc();let data,fn;
+  if(kind==='ics'){const d8=d=>ds(d).replace(/-/g,'');const e=s=>String(s||'').replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//roadtrip//faro-gdansk//EN','CALSCALE:GREGORIAN'];
+    c.rows.forEach(r=>{const s=r.s;const end=(+s.nights||0)>0?r.dep:addD(r.arr,1);lines.push('BEGIN:VEVENT','UID:'+s.id+'@roadtrip','DTSTAMP:'+d8(new Date())+'T000000Z','DTSTART;VALUE=DATE:'+d8(r.arr),'DTEND;VALUE=DATE:'+d8(end),'SUMMARY:'+e((T().kinds[s.kind]||'')+': '+s.name),'GEO:'+s.lat+';'+s.lng,'DESCRIPTION:'+e([s.camp&&s.camp.name,tx(s.note)].filter(Boolean).join('\n')),'END:VEVENT')});lines.push('END:VCALENDAR');data=lines.join('\r\n');fn='roadtrip-faro-gdansk.ics'}
+  else{const o={settings:set()};COLS.forEach(k=>o[k]=S[k]);data=JSON.stringify(o,null,1);fn='roadtrip-backup.json'}saveFile(fn,data)}
+
+/* ================= seed ================= */
+async function loadSeed(){if(!canEdit())return;const b=$('#seedBtn');if(b)b.disabled=true;put('meta','settings',SEED.settings);for(const s of SEED.stops)await put('stops',s.id,s);for(const x of SEED.bucket)await put('bucket',x.id,x);fit()}
+
+/* ================= render & routing ================= */
+const typing=q=>{const a=document.activeElement;return !!(a&&a.closest&&a.closest(q)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
+function render(){const c=calc();renderHead(c);['today','route','pass','diary','money','more'].forEach(v=>$('#v-'+v).hidden=v!==view);
+  if(view==='today'){if(!typing('#v-today'))renderToday()}else if(view==='route'){drawDyn();renderList()}else if(view==='pass')renderPass();
+  else if(view==='diary'){if(!typing('#v-diary'))renderDiary()}else if(view==='money'){if(!typing('#xf'))renderMoney()}else if(view==='more'){if(!typing('#sf'))renderMore()}
+  if(!sheet.hidden&&!editing&&!openLetter&&sel&&!typing('#sheet')&&sheet.querySelector('#bEdit'))openStop()}
+function route(){const h=(location.hash||'').slice(1);view=['today','route','pass','diary','money','more'].includes(h)?h:'today';if(!sheet.hidden)closeSheet();render();window.scrollTo(0,0);if(view==='route')requestAnimationFrame(setVB)}
+window.addEventListener('hashchange',route);window.addEventListener('online',render);window.addEventListener('offline',render);
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;LS.set('rt-lang',lang);render();if(!sheet.hidden&&sel&&!openLetter)openStop()});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(view==='more')renderMore()});
+
+/* ================= backends ================= */
+function applySnap(col,list,fromCache){if(col==='stops'||col==='bucket'){if(list.length||!fromCache)S[col]=list}else S[col]=list;if(!fromCache)fresh=true;render()}
+function startListeners(){const first=()=>{if(mode==='connecting'){mode=DB.kind}};
+  COLS.forEach(col=>DB.sub(col,(list,fc)=>{const was=mode;first();if(was==='connecting'&&col!=='stops'){S.expenses=S.expenses||[]}applySnap(col,list,fc);if(was==='connecting'&&col==='stops')fit()},e=>{if(e&&(e.code==='permission-denied')){fbFail=T().denied;readOnly=true;showLogin(T().denied)}}));
+  DB.subDoc('meta','settings',(d)=>{first();if(d)S.settings=d;render()},()=>{})}
+function goLocal(){mode='local';DB={kind:'local'};const raw=LS.get('rt2-local');if(raw){try{const o=JSON.parse(raw);COLS.forEach(k=>{if(Array.isArray(o[k]))S[k]=o[k]});if(o.settings)S.settings=o.settings}catch(e){}}render();fit()}
+async function initClaude(C){let d=null;try{d=await C.use('db')}catch(e){}if(!d)return false;
+  const qq={};const queue=(p,fn)=>{const run=()=>fn();qq[p]=(qq[p]||Promise.resolve()).then(run,run);return qq[p]};
+  DB={kind:'claude',set:(col,id,data)=>queue(col+'/'+id,()=>d.doc(col+'/'+id).set(data)),del:(col,id)=>queue(col+'/'+id,()=>d.doc(col+'/'+id).delete()),
+    sub:(col,cb,err)=>d.collection(col).onSnapshot(s=>cb(s.docs.map(x=>({...clone(x.data()),id:x.id})),s.metadata.fromCache),err),
+    subDoc:(col,id,cb,err)=>d.doc(col+'/'+id).onSnapshot(s=>cb(s.exists?clone(s.data()):null,s.metadata.fromCache),err)};
+  startListeners();C.use('user').then(async u=>{usr=u;if(!u)return;try{const i=await u.id();if(i)myId=i}catch(e){}try{if(await u.can('data.write')===false)readOnly=true}catch(e){}}).catch(()=>{});
+  C.use('assets').then(a=>{assets=a;if(view==='diary')render()}).catch(()=>{});C.use('downloads').then(x=>{dl=x}).catch(()=>{});return true}
+let FB=null;
+async function initFire(cfg){const V='10.12.2',B=`https://www.gstatic.com/firebasejs/${V}/`;
+  try{const [A,Au,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+    const app=A.initializeApp(cfg.firebase);const auth=Au.getAuth(app);let fs;try{fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){fs=F.getFirestore(app)}
+    const TR=String(cfg.tripId||'faro-gdansk');FB={A,Au,F,auth,fs};
+    DB={kind:'fire',set:(col,id,data)=>F.setDoc(F.doc(fs,'trips',TR,col,id),data),del:(col,id)=>F.deleteDoc(F.doc(fs,'trips',TR,col,id)),
+      sub:(col,cb,err)=>F.onSnapshot(F.collection(fs,'trips',TR,col),{includeMetadataChanges:true},s=>cb(s.docs.map(x=>({...x.data(),id:x.id})),s.metadata.fromCache),err),
+      subDoc:(col,id,cb,err)=>F.onSnapshot(F.doc(fs,'trips',TR,col,id),s=>cb(s.exists()?s.data():null,s.metadata.fromCache),err),
+      getPhoto:async id=>{const s=await F.getDoc(F.doc(fs,'trips',TR,'photos',id));return s.exists()?s.data().data:null},
+      logout:()=>Au.signOut(auth).then(()=>location.reload())};
+    let started=false;Au.onAuthStateChanged(auth,u=>{if(u){myEmail=u.email||'';myId=u.uid;$('#login').hidden=true;if(!started){started=true;startListeners()}render()}else{showLogin()}});return true}
+  catch(e){fbFail=String(e&&e.message||e);return false}}
+function showLogin(msg){const t=T(),el=$('#login');if(!FB){el.hidden=true;return}el.hidden=false;
+  el.innerHTML=`<form id="lgf"><div style="width:220px;margin:0 auto">${VAN}</div><h1 class="disp" style="font-size:44px;text-align:center">Faro → Gdańsk</h1><p class="mute" style="text-align:center;margin:0">${esc(t.loginSub)}</p>${msg?`<div class="warn">${esc(msg)}</div>`:''}
+  <label class="f">${esc(t.email)}<input name="e" type="email" autocomplete="username" required></label><label class="f">${esc(t.password)}<input name="p" type="password" autocomplete="current-password" minlength="6" required></label>
+  <div class="acts"><button class="btn hot" name="a" value="in">${esc(t.login)}</button><button class="btn alt" name="a" value="up">${esc(t.signup)}</button></div><p id="lerr" style="color:var(--terra);margin:0"></p>
+  <button type="button" class="btn alt sm" id="lskip" style="align-self:center">${esc(t.noSync)}</button></form>`;
+  const f=$('#lgf');let act='in';f.querySelectorAll('button[name=a]').forEach(b=>b.onclick=()=>act=b.value);
+  f.onsubmit=async e=>{e.preventDefault();const F=new FormData(f);const em=String(F.get('e')).trim(),pw=String(F.get('p'));try{if(act==='up')await FB.Au.createUserWithEmailAndPassword(FB.auth,em,pw);else await FB.Au.signInWithEmailAndPassword(FB.auth,em,pw)}catch(err){$('#lerr').textContent=(err&&err.code||'')+' '+(err&&err.message||'')}};
+  $('#lskip').onclick=()=>{el.hidden=true;goLocal()}}
+
+route();requestAnimationFrame(fit);loadGeo().then(drawDyn).catch(fallbackLand);
+(async()=>{const C=window.claude;const cfg=window.RT_CONFIG||{};
+  if(C&&typeof C.use==='function'){if(await initClaude(C))return;goLocal();return}
+  if(cfg.firebase&&cfg.firebase.apiKey){if(await initFire(cfg))return}
+  goLocal()})();
+if(!window.claude&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&location.hostname!=='localhost'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
