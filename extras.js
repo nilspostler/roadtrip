@@ -9,7 +9,7 @@ if(!TESTDB&&!(CFG.firebase&&CFG.firebase.apiKey))return;
 const TR=String(CFG.tripId||'faro-gdansk');
 const LEAF=window.RT_LEAF||'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist';
 const GEO=window.RT_GEO||'https://cdn.jsdelivr.net/npm/@amcharts/amcharts5-geodata@5.1.4/region/world/';
-const TILE='https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+const TILE=window.RT_TILE||'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -107,8 +107,9 @@ const MAPCSS=`
 .rtm.today{outline:3px solid #c65d3b;outline-offset:2px}
 .rtm .rtl{display:none;position:absolute;left:34px;top:3px;white-space:nowrap;font:700 13px "DM Sans",sans-serif;color:var(--ink);background:color-mix(in srgb,var(--card) 88%,transparent);padding:1px 7px;border-radius:8px;box-shadow:0 1px 3px rgba(58,44,36,.25)}
 .rtm.sel .rtl,.lab-all .rtm .rtl{display:block}
-.rt-attr{position:absolute;right:8px;bottom:6px;font-size:10px;color:var(--mute);background:color-mix(in srgb,var(--card) 80%,transparent);padding:1px 6px;border-radius:6px;pointer-events:none}
+.rt-attr{position:absolute;right:8px;bottom:3px;font-size:9px;color:var(--mute);background:color-mix(in srgb,var(--card) 80%,transparent);padding:1px 6px;border-radius:6px;pointer-events:none}
 .madd{display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100% - 24px)}
+.mapbox .madd{bottom:24px}
 `;
 function injectCSS(id,css){if($('#'+id))return;const s=document.createElement('style');s.id=id;s.textContent=css;document.head.appendChild(s)}
 function setMapMode(real){const box=$('.mapbox');if(!box)return;box.classList.toggle('xreal',!!real);mapOn=!!real;
@@ -122,9 +123,9 @@ async function initMap(){
   let L;try{L=await loadLeaflet()}catch(e){console.warn('[rtx] leaflet',e);return}
   const div=document.createElement('div');div.id='lmap';$('#map',box).after(div);
   LM=L.map(div,{zoomControl:false,attributionControl:false,minZoom:3,maxZoom:17,zoomSnap:.5,zoomDelta:.5,worldCopyJump:false});
-  tiles=L.tileLayer(TILE,{maxZoom:17,subdomains:'abcd',detectRetina:true,crossOrigin:true}).addTo(LM);
+  tiles=L.tileLayer(TILE,{maxZoom:17,crossOrigin:true}).addTo(LM);
   layer=L.layerGroup().addTo(LM);
-  const at=document.createElement('div');at.className='rt-attr';at.textContent='© OpenStreetMap · © CARTO';box.appendChild(at);
+  const at=document.createElement('div');at.className='rt-attr';at.textContent='© OpenStreetMap-Mitwirkende';box.appendChild(at);
   LM.setView([44,4],4);
   LM.on('zoomend',()=>div.classList.toggle('lab-all',LM.getZoom()>=8));
   LM.on('click',e=>{const h=$('#mhint');if(h&&!h.hidden){const ab=$('#addBtn');if(ab)ab.click();openAdd({lat:e.latlng.lat,lng:e.latlng.lng})}});
