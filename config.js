@@ -11,3 +11,7 @@ window.RT_CONFIG = {
     appId: "1:568303840749:web:aae431f115d0a8fbd48be4"
   }
 };
+/* Lädt die Zusatzfunktionen (echte Karte, Vorschläge, Poster).
+   Zurück zur alten App: extras.js auf GitHub löschen. */
+(function(){var go=function(){var s=document.createElement('script');s.src='extras.js?v=3';document.head.appendChild(s)};
+if(document.readyState==='complete')go();else window.addEventListener('load',go)})();
