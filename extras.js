@@ -110,11 +110,23 @@ const MAPCSS=`
 .rt-attr{position:absolute;right:8px;bottom:3px;font-size:9px;color:var(--mute);background:color-mix(in srgb,var(--card) 80%,transparent);padding:1px 6px;border-radius:6px;pointer-events:none}
 .madd{display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100% - 24px)}
 .mapbox .madd{bottom:24px}
+.mapbox.xfull{position:fixed!important;inset:0!important;top:0!important;width:100%!important;height:100vh!important;height:100dvh!important;max-height:none!important;min-height:0!important;border-radius:0!important;z-index:60!important}
+.mapbox.xfull .mctl{top:calc(env(safe-area-inset-top) + 12px)}
+.mapbox.xfull .legend{top:calc(env(safe-area-inset-top) + 12px)}
+.mapbox.xfull .madd{bottom:calc(env(safe-area-inset-bottom) + 28px)}
+.mapbox.xfull .rt-attr{bottom:calc(env(safe-area-inset-bottom) + 4px)}
 `;
 function injectCSS(id,css){if($('#'+id))return;const s=document.createElement('style');s.id=id;s.textContent=css;document.head.appendChild(s)}
 function setMapMode(real){const box=$('.mapbox');if(!box)return;box.classList.toggle('xreal',!!real);mapOn=!!real;
   const b=$('#xtog');if(b){b.title=real?t('mapIll'):t('mapReal');b.setAttribute('aria-label',b.title)}
   if(real&&LM){setTimeout(()=>{LM.invalidateSize();drawLeaflet(true)},60)}}
+const FULLIC='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const EXITIC='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+function setFull(on){const box=$('.mapbox');if(!box)return;box.classList.toggle('xfull',!!on);document.documentElement.style.overflow=on?'hidden':'';
+  const b=$('#xfull');if(b){b.innerHTML=on?EXITIC:FULLIC;const tx=({de:on?'Vollbild beenden':'Vollbild',pl:on?'Zamknij pełny ekran':'Pełny ekran',en:on?'Exit full screen':'Full screen'})[LANG()];b.title=tx;b.setAttribute('aria-label',tx)}
+  setTimeout(()=>{if(LM)LM.invalidateSize();window.dispatchEvent(new Event('resize'))},80)}
+function injectFullButton(){const ctl=$('.mapbox .mctl');if(!ctl||$('#xfull'))return;injectCSS('rtx-css',MAPCSS);const b=document.createElement('button');b.id='xfull';b.type='button';b.innerHTML=FULLIC;b.onclick=()=>setFull(!$('.mapbox').classList.contains('xfull'));ctl.insertBefore(b,ctl.firstChild);
+  setFull(false);if(!window.__rtxEsc){window.__rtxEsc=1;window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.mapbox.xfull'))setFull(false)});window.addEventListener('hashchange',()=>{if($('.mapbox.xfull'))setFull(false)})}}
 async function initMap(){
   const box=$('.mapbox');if(!box||LM)return;
   injectCSS('rtx-css',MAPCSS);
@@ -496,9 +508,9 @@ window.__rtx_api={makePoster,suggest,geocode,openAdd,openPoster,reconcileRoutes,
   DB.subDoc('meta','settings',d=>{ST.settings=d;if(!f2){f2=1;done()}});
   DB.sub('routes',list=>{ST.routes={};list.forEach(r=>ST.routes[r.id]=r);if(!f3){f3=1;done()}drawLeaflet(false)});
   DB.sub('forecast',list=>{ST.fc={};list.forEach(r=>ST.fc[r.id]=r)});
-  const boot=()=>{safe('addbtn',injectAddButton);safe('poster',injectPosterButton);safe('sheet',watchSheet);safe('map',initMap)};
+  const boot=()=>{safe('addbtn',injectAddButton);safe('full',injectFullButton);safe('poster',injectPosterButton);safe('sheet',watchSheet);safe('map',initMap)};
   boot();
-  new MutationObserver(()=>{if(!$('#xAdd')&&$('.madd'))safe('addbtn',injectAddButton);if(!$('#xposter')&&$('.mapbox .mctl'))safe('poster',injectPosterButton)}).observe(document.body,{childList:true,subtree:true});
+  new MutationObserver(()=>{if(!$('#xAdd')&&$('.madd'))safe('addbtn',injectAddButton);if(!$('#xposter')&&$('.mapbox .mctl'))safe('poster',injectPosterButton);if(!$('#xfull')&&$('.mapbox .mctl'))safe('full',injectFullButton)}).observe(document.body,{childList:true,subtree:true});
   setInterval(()=>safe('forecast',refreshForecast),30*60e3);
 })();
 })();

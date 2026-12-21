@@ -13,5 +13,5 @@ window.RT_CONFIG = {
 };
 /* Lädt die Zusatzfunktionen (echte Karte, Vorschläge, Poster).
    Zurück zur alten App: extras.js auf GitHub löschen. */
-(function(){var go=function(){var s=document.createElement('script');s.src='extras.js?v=4';document.head.appendChild(s)};
+(function(){var go=function(){var s=document.createElement('script');s.src='extras.js?v=5';document.head.appendChild(s)};
 if(document.readyState==='complete')go();else window.addEventListener('load',go)})();
